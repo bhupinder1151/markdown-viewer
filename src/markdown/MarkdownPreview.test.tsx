@@ -1,8 +1,19 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import MarkdownPreview from './MarkdownPreview';
 
 vi.mock('mermaid', () => ({ default: { initialize: () => undefined, render: async () => ({ svg: '<svg style="max-width: 300px"></svg>' }) } }));
+
+const originalRequestFullscreen = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'requestFullscreen');
+const originalExitFullscreen = Object.getOwnPropertyDescriptor(document, 'exitFullscreen');
+
+afterEach(() => {
+  if (originalRequestFullscreen) Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', originalRequestFullscreen);
+  else Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen');
+  if (originalExitFullscreen) Object.defineProperty(document, 'exitFullscreen', originalExitFullscreen);
+  else Reflect.deleteProperty(document, 'exitFullscreen');
+  vi.restoreAllMocks();
+});
 
 describe('preview media zoom', () => {
   it('zooms images and code independently and resets only the selected item', () => {
@@ -62,6 +73,7 @@ describe('preview media zoom', () => {
     render(<MarkdownPreview markdown={'```mermaid\nflowchart LR\n A --> B\n```'} theme="light" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Zoom in diagram' }));
     fireEvent.click(screen.getByRole('button', { name: 'Expand diagram fullscreen' }));
+    await screen.findByRole('button', { name: 'Close diagram fullscreen' });
     const viewport = document.querySelector('.markdown-preview__diagram-svg')!;
 
     fireEvent.pointerDown(viewport, { button: 0, pointerId: 4, clientX: 160, clientY: 100 });
@@ -137,5 +149,17 @@ describe('preview media zoom', () => {
     render(<MarkdownPreview markdown={'```mermaid\nflowchart LR\n A --> B\n```'} theme="light" />);
 
     await waitFor(() => expect(document.querySelector('.markdown-preview__diagram-svg svg')?.getAttribute('style')).toBe(''));
+  });
+
+  it('keeps expanded diagrams vertically scrollable instead of capping them to the viewport', async () => {
+    render(<MarkdownPreview markdown={'```mermaid\nflowchart TB\n A --> B\n B --> C\n```'} theme="light" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Zoom in diagram' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Expand diagram fullscreen' }));
+    const viewport = document.querySelector('.markdown-preview__diagram-svg')!;
+    const svg = viewport.querySelector('svg')!;
+
+    expect(viewport).toHaveClass('markdown-preview__pan-enabled');
+    expect(getComputedStyle(viewport).maxHeight).toBe('none');
+    expect(getComputedStyle(svg).maxHeight).toBe('none');
   });
 });

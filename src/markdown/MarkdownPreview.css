@@ -47,6 +47,7 @@
 .markdown-preview__code-block pre code { background: transparent; color: inherit; display: block; font-size: calc(.84rem * var(--code-zoom, 1)); line-height: 1.65; padding: 0; }
 .markdown-preview__diagram-svg { background: #fff; min-width: 0; overflow: auto; padding: 1rem; text-align: center; width: 100%; }
 .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: min(65vh, 560px); }
+.markdown-preview__diagram:fullscreen .markdown-preview__diagram-svg.markdown-preview__pan-enabled, .markdown-preview__diagram--expanded .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: none; }
 .markdown-preview--dark .markdown-preview__diagram-svg { background: #1f241e; }
 .markdown-preview__diagram-svg svg { height: auto; max-width: none !important; width: var(--diagram-zoom, 100%); }
 .markdown-preview__diagram-error { color: #ffd0c8; margin: 0; padding: 1rem; }
@@ -56,7 +57,7 @@
 .markdown-preview__image-viewer:fullscreen img, .markdown-preview__image-viewer--expanded img { flex: 0 0 auto; height: auto; max-height: none; max-width: none; object-fit: contain; width: var(--image-zoom, 100%); }
 .markdown-preview__code-block:fullscreen pre, .markdown-preview__diagram:fullscreen .markdown-preview__diagram-svg, .markdown-preview__code-block--expanded pre, .markdown-preview__diagram--expanded .markdown-preview__diagram-svg { flex: 1; min-height: 0; overflow: auto; }
 .markdown-preview__diagram:fullscreen .markdown-preview__diagram-svg, .markdown-preview__diagram--expanded .markdown-preview__diagram-svg { display: grid; place-items: center; }
-.markdown-preview__diagram:fullscreen .markdown-preview__diagram-svg svg, .markdown-preview__diagram--expanded .markdown-preview__diagram-svg svg { max-height: calc(100vh - 3.5rem); }
+.markdown-preview__diagram:fullscreen .markdown-preview__diagram-svg svg, .markdown-preview__diagram--expanded .markdown-preview__diagram-svg svg { max-height: none; }
 .markdown-preview__diagram:fullscreen .markdown-preview__diagram-svg.markdown-preview__pan-enabled, .markdown-preview__diagram--expanded .markdown-preview__diagram-svg.markdown-preview__pan-enabled { place-items: start start; text-align: left; }
 .markdown-preview__empty { color: var(--preview-muted); font-family: Newsreader, Georgia, serif; font-size: 1.25rem; margin-top: 2rem; text-align: center; }
 
