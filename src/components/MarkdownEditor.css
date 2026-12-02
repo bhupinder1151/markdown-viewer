@@ -1,0 +1,70 @@
+.markdown-editor {
+  --editor-background: #fbfbfa;
+  --editor-foreground: #20211f;
+  --editor-caret: #1f6f5b;
+  --editor-active-line: #f0f3ee;
+  --editor-active-gutter: #e8eee8;
+  --editor-gutter: #f6f7f4;
+  --editor-gutter-border: #e2e5df;
+  --editor-line-number: #7a8178;
+  --editor-selection: #cde3da;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.markdown-editor--dark {
+  --editor-background: #1e2421;
+  --editor-foreground: #e7ebe5;
+  --editor-caret: #9ed7bd;
+  --editor-active-line: #28312c;
+  --editor-active-gutter: #303b35;
+  --editor-gutter: #202722;
+  --editor-gutter-border: #374139;
+  --editor-line-number: #9ca69e;
+  --editor-selection: #3d6655;
+}
+
+.markdown-editor .cm-editor {
+  height: 100%;
+  font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.markdown-editor .cm-scroller {
+  overflow: auto;
+  font-family: inherit;
+}
+
+.markdown-editor .cm-content {
+  min-height: 100%;
+  padding: 1.25rem 1.5rem 3rem;
+  caret-color: var(--editor-caret);
+}
+
+.markdown-editor .cm-gutters {
+  min-height: 100%;
+  padding-top: 1.25rem;
+}
+
+.markdown-editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 3rem;
+  padding: 0 0.75rem 0 1rem;
+}
+
+.markdown-editor .cm-focused {
+  outline: 2px solid var(--editor-caret);
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  .markdown-editor .cm-content {
+    padding: 1rem 1rem 2rem;
+  }
+
+  .markdown-editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 2.5rem;
+    padding: 0 0.5rem 0 0.75rem;
+  }
+}
