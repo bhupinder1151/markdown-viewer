@@ -2,3 +2,24 @@ node_modules/
 dist/
 *.local
 *.tsbuildinfo
+
+# Agent planning artifacts (keep maintained project docs such as architecture.md)
+docs/superpowers/
+
+# Local environment and secrets
+.env*
+!.env.example
+
+# Test and tool output
+coverage/
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS metadata
+.DS_Store
+Thumbs.db
