@@ -39,7 +39,7 @@ ${'```'}
 
 ## Images and math
 
-![A soft geometric landscape](/sample-image.svg)
+![A soft geometric landscape](${import.meta.env.BASE_URL}sample-image.svg)
 
 Einstein's equation: $E = mc^2$
 
