@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 
 describe('workspace pane controls', () => {
@@ -64,5 +64,59 @@ describe('workspace pane controls', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(document.querySelector('.workspace')).not.toHaveClass('workspace--editor-expanded');
     expect(expand).toHaveFocus();
+  });
+});
+
+describe('files, printing and scrolling', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  const chooseFile = (content: string) =>
+    fireEvent.change(screen.getByLabelText('Markdown file'), { target: { files: [{ name: 'notes.md', text: async () => content }] } });
+
+  it('loads an opened Markdown file into the draft', async () => {
+    render(<App />);
+    chooseFile('# From disk');
+    await waitFor(() => expect(localStorage.getItem('markdown-viewer:draft')).toBe('# From disk'));
+  });
+
+  it('keeps an edited draft when replacing it is declined', async () => {
+    localStorage.setItem('markdown-viewer:draft', '# Mine');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<App />);
+    chooseFile('# From disk');
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    expect(localStorage.getItem('markdown-viewer:draft')).toBe('# Mine');
+  });
+
+  it('prints in the light theme and then restores the chosen theme', async () => {
+    localStorage.setItem('markdown-viewer:theme', 'dark');
+    localStorage.setItem('markdown-viewer:draft', '# Print me');
+    const print = vi.fn(() => {
+      expect(screen.getByLabelText('Rendered Markdown preview')).toHaveClass('markdown-preview--light');
+    });
+    window.print = print;
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /export pdf/i }));
+    await waitFor(() => expect(print).toHaveBeenCalledOnce());
+    fireEvent(window, new Event('afterprint'));
+    expect(screen.getByLabelText('Rendered Markdown preview')).toHaveClass('markdown-preview--dark');
+  });
+
+  it('remembers the sync scroll setting', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('checkbox', { name: /sync scroll/i }));
+    expect(localStorage.getItem('markdown-viewer:sync-scroll')).toBe('true');
+  });
+
+  it('restores an even split when the divider is double-clicked', () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+    localStorage.setItem('markdown-viewer:split-ratio', '0.62');
+    render(<App />);
+    const splitter = screen.getByRole('separator', { name: /resize editor and preview/i });
+    fireEvent.doubleClick(splitter);
+    expect(splitter).toHaveAttribute('aria-valuenow', '50');
   });
 });

@@ -62,3 +62,17 @@
 .markdown-preview__empty { color: var(--preview-muted); font-family: Newsreader, Georgia, serif; font-size: 1.25rem; margin-top: 2rem; text-align: center; }
 
 @media (max-width: 640px) { .markdown-preview { padding-inline: 1rem; } .markdown-preview table { font-size: .9rem; } }
+
+@media print {
+  .markdown-preview { padding: 0; }
+  .markdown-preview__block-toolbar, .markdown-preview__image-toolbar { display: none; }
+  .markdown-preview__code-block, .markdown-preview__diagram { background: #fff; color: #242622; overflow: visible; }
+  .markdown-preview__code-block pre { overflow: visible; white-space: pre-wrap; }
+  .markdown-preview__code-block pre code { font-size: .84rem; }
+  .markdown-preview__diagram-svg, .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: none; overflow: visible; }
+  .markdown-preview__image-viewer { overflow: visible; }
+  .markdown-preview__image-viewer img { width: auto; max-width: 100%; }
+  .markdown-preview__diagram-svg svg { width: 100%; max-width: 100% !important; max-height: 240mm; }
+  .markdown-preview h1, .markdown-preview h2, .markdown-preview h3, .markdown-preview h4 { break-after: avoid; }
+  .markdown-preview__code-block, .markdown-preview__diagram, .markdown-preview table, .markdown-preview img, .markdown-preview blockquote { break-inside: avoid; }
+}

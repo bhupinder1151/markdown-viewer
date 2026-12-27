@@ -2,7 +2,7 @@ import { memo, type ComponentPropsWithoutRef, type CSSProperties, type Dispatch,
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeKatex from 'rehype-katex';
-import rehypeSanitize from 'rehype-sanitize';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { clampMediaZoom, DEFAULT_MEDIA_ZOOM, MAX_MEDIA_ZOOM, MEDIA_ZOOM_STEP, MIN_MEDIA_ZOOM } from './mediaZoom';
@@ -18,9 +18,14 @@ export interface MarkdownPreviewProps {
 
 const SAFE_PROTOCOL = /^(https?:|mailto:|tel:)/i;
 
+// remark-rehype already prefixes footnote ids with `user-content-`. Prefixing them a second time
+// here would break the footnote links, and raw HTML is disabled so authors cannot set their own ids.
+const SANITIZE_SCHEMA = { ...defaultSchema, clobberPrefix: '' };
+
 function safeUrl(url: string): string {
   const value = url.trim();
-  if (!value || value.startsWith('#') || value.startsWith('/')) return value;
+  // A URL is relative when no colon comes before its path, query or fragment, so it has no scheme.
+  if (!/^[^/?#]*:/.test(value)) return value;
   return SAFE_PROTOCOL.test(value) ? value : '';
 }
 
@@ -273,7 +278,7 @@ function MarkdownPreview({ markdown, theme, onFullscreen }: MarkdownPreviewProps
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
           /* Sanitize before render-only KaTeX/highlight output; raw HTML is not enabled. */
-          rehypePlugins={[rehypeSanitize, rehypeKatex, rehypeHighlight]}
+          rehypePlugins={[[rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex, rehypeHighlight]}
           urlTransform={(url) => safeUrl(url)}
           components={{
             a: ({ href, children, ...props }) => <a {...props} href={href || undefined} rel="noreferrer noopener" target={href?.startsWith('http') ? '_blank' : undefined}>{children}</a>,
