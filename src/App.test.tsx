@@ -99,6 +99,7 @@ describe('files, printing and scrolling', () => {
     });
     window.print = print;
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
     fireEvent.click(screen.getByRole('button', { name: /export pdf/i }));
     await waitFor(() => expect(print).toHaveBeenCalledOnce());
     fireEvent(window, new Event('afterprint'));
@@ -133,5 +134,31 @@ describe('files, printing and scrolling', () => {
     const splitter = screen.getByRole('separator', { name: /resize editor and preview/i });
     fireEvent.doubleClick(splitter);
     expect(splitter).toHaveAttribute('aria-valuenow', '50');
+  });
+});
+
+describe('menus, help and theme', () => {
+  beforeEach(() => { localStorage.clear(); localStorage.setItem('markdown-viewer:draft', '# Doc'); });
+
+  it('closes the export menu with Escape and returns focus to its button', () => {
+    render(<App />);
+    const button = screen.getByRole('button', { name: 'Export' });
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+  });
+
+  it('remembers the chosen theme', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /switch to dark theme/i }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('markdown-viewer:theme')).toBe('dark');
+  });
+
+  it('gives every button an accessible name', () => {
+    render(<App />);
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName();
   });
 });

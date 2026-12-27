@@ -1,10 +1,32 @@
-/** Returns the rendered preview's markup without the on-screen controls, for a standalone file. */
+import exportStyles from '../styles/export.css?inline'
+
+/** Returns the rendered preview's markup without the on-screen controls, for use outside the app. */
 export function exportableMarkup(preview: HTMLElement): string {
-  const copy = preview.cloneNode(true) as HTMLElement
+  const source = preview.querySelector('article') ?? preview
+  const copy = source.cloneNode(true) as HTMLElement
   copy.querySelectorAll('.markdown-preview__block-toolbar, .markdown-preview__image-toolbar').forEach((node) => node.remove())
   // KaTeX emits visual HTML plus MathML. The HTML half needs KaTeX's stylesheet and fonts,
   // so keep only the MathML, which browsers render on their own.
   copy.querySelectorAll('.katex-html').forEach((node) => node.remove())
-  copy.querySelectorAll('img[src]').forEach((image) => image.setAttribute('src', (image as HTMLImageElement).src))
+  copy.querySelectorAll('img[src]').forEach((image) => {
+    image.setAttribute('src', (image as HTMLImageElement).src)
+    image.removeAttribute('loading')
+  })
   return copy.innerHTML
+}
+
+const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+export function standaloneHtml(preview: HTMLElement, title: string): string {
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>${exportStyles}</style>
+</head>
+<body>${exportableMarkup(preview)}</body>
+</html>
+`
 }

@@ -1,0 +1,10 @@
+/* Syntax colours for code on --code-background. */
+.hljs-comment, .hljs-quote, .hljs-meta { color: #a3b0a7; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-tag, .hljs-name { color: #f2a97f; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-selector-attr { color: #a9d9a8; }
+.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-variable, .hljs-template-variable { color: #f0ca7e; }
+.hljs-title, .hljs-section, .hljs-built_in, .hljs-selector-id, .hljs-selector-class { color: #8fd3e3; }
+.hljs-attr, .hljs-attribute, .hljs-type, .hljs-params { color: #d3bdf2; }
+.hljs-deletion { color: #ffab9c; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
