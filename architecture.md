@@ -1,5 +1,7 @@
 # Markdown Viewer: Product and Implementation Plan
 
+> This is the original plan, kept for background. `README.md` and `AGENTS.md` describe the app as it is now.
+
 ## Goal
 
 Build a polished, single-page Markdown workspace. Users can type or paste Markdown and see a live, faithful preview beside the editor. The interface should feel minimal and calm while making rich content—especially diagrams, code, and tables—easy to inspect and present.

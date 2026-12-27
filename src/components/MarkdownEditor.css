@@ -8,3 +8,18 @@
 
 /* iOS zooms the page when a focused field is smaller than 16px. */
 @media (pointer: coarse) { .markdown-editor { --editor-size: 1rem; } }
+
+/* Find and replace. The long selectors are needed to win over CodeMirror's own rules. */
+.markdown-editor .cm-panels { background: var(--surface-soft); border: 0; border-bottom: 1px solid var(--border); color: var(--text); }
+.markdown-editor .cm-editor .cm-panel.cm-search { align-items: center; display: flex; flex-wrap: wrap; font-family: var(--font-body); font-size: var(--text-sm); gap: var(--space-1) var(--space-2); padding: var(--space-2) var(--space-3); padding-inline-end: 48px; position: relative; }
+.markdown-editor .cm-editor .cm-panel.cm-search br { display: none; }
+.markdown-editor .cm-editor .cm-panel.cm-search .cm-textfield { background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--radius-sm); color: var(--text); flex: 1 1 9rem; font-size: inherit; margin: 0; min-height: 34px; padding: 0 var(--space-2); }
+.markdown-editor .cm-editor .cm-panel.cm-search .cm-button { background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--radius-sm); color: var(--text); cursor: pointer; font-size: inherit; margin: 0; min-height: 34px; padding: 0 var(--space-3); }
+.markdown-editor .cm-editor .cm-panel.cm-search label { align-items: center; display: inline-flex; font-size: inherit; gap: var(--space-1); margin: 0; min-height: 28px; }
+.markdown-editor .cm-editor .cm-panel.cm-search input[type='checkbox'] { accent-color: var(--accent); height: 16px; margin: 0; width: 16px; }
+.markdown-editor .cm-editor .cm-panel.cm-search [name='close'] { background: none; border: 0; border-radius: var(--radius-sm); color: var(--muted); cursor: pointer; font-size: 1.4rem; height: 36px; inset-block-start: var(--space-1); inset-inline: auto var(--space-1); position: absolute; width: 36px; }
+.markdown-editor .cm-editor .cm-panel.cm-searchMatch { background: var(--search-match); }
+.markdown-editor .cm-editor .cm-panel.cm-searchMatch-selected { background: var(--search-current); outline: 1px solid var(--focus); }
+.markdown-editor .cm-editor .cm-panel.cm-search [name='replace'].cm-textfield { flex-basis: 45%; }
+@media (max-width: 480px) { .markdown-editor .cm-editor .cm-panel.cm-search .cm-textfield { flex-basis: 100% !important; } }
+@media (pointer: coarse) { .markdown-editor .cm-editor .cm-panel.cm-search .cm-textfield { font-size: 1rem; } }

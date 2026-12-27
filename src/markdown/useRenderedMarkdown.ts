@@ -5,11 +5,11 @@ import { requestRender } from './renderClient'
 
 const DEBOUNCE_MS = 120
 
-interface Rendered { source: string | null; blocks: Block[]; outline: OutlineItem[]; failed: boolean }
+interface Rendered { source: string | null; blocks: Block[]; outline: OutlineItem[]; words: number; failed: boolean }
 
 /** Keeps a rendered version of `markdown`, never running more than one render at a time. */
 export function useRenderedMarkdown(markdown: string) {
-  const [rendered, setRendered] = useState<Rendered>({ source: null, blocks: [], outline: [], failed: false })
+  const [rendered, setRendered] = useState<Rendered>({ source: null, blocks: [], outline: [], words: 0, failed: false })
   const latest = useRef(markdown)
   const busy = useRef(false)
   const mounted = useRef(true)
@@ -23,9 +23,9 @@ export function useRenderedMarkdown(markdown: string) {
       source = latest.current
       const current = source
       try {
-        const { blocks, outline } = await requestRender(current)
+        const { blocks, outline, words } = await requestRender(current)
         // A transition lets React yield to typing while it draws a long document.
-        if (mounted.current) startTransition(() => setRendered((previous) => ({ source: current, blocks: reconcileBlocks(previous.blocks, blocks), outline, failed: false })))
+        if (mounted.current) startTransition(() => setRendered((previous) => ({ source: current, blocks: reconcileBlocks(previous.blocks, blocks), outline, words, failed: false })))
       } catch (error) {
         console.error('Markdown could not be rendered', error)
         if (mounted.current) setRendered((previous) => ({ ...previous, source: current, failed: true }))

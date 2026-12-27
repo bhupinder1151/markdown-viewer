@@ -20,6 +20,17 @@ npm run dev
 | `npm run build` | Type-checks and builds into `dist/` |
 | `npm run preview` | Serves the built site. Offline support and the security policy only apply here |
 
+## What it does
+
+- Live preview beside the editor, with optional scroll syncing. On phones, Write and Preview are tabs.
+- Several documents, saved as you type in browser storage, with undo for deletions and a one-file backup of everything.
+- Opens Markdown files from the file picker or by dropping them on the page.
+- Formatting toolbar, keyboard shortcuts, and find and replace.
+- Outline that jumps to any heading, plus word count and reading time in any language.
+- Exports Markdown, a standalone HTML file or a PDF, and copies formatted text for Word, Google Docs or email.
+- Zoom and fullscreen for code, images and diagrams.
+- Light and dark themes, and works offline after the first visit. A type of diagram works offline once you have used it online.
+
 ## What it renders
 
 CommonMark and GitHub Flavored Markdown (tables, task lists, footnotes, strikethrough), highlighted code, Mermaid diagrams, and KaTeX maths with `$...$` and `$$...$$`. Prices such as "$5 and $10" stay as text. YAML and TOML front matter is hidden.
