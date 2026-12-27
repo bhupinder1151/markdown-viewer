@@ -163,3 +163,18 @@ describe('preview media zoom', () => {
     expect(getComputedStyle(svg).maxHeight).toBe('none');
   });
 });
+
+describe('links inside a document', () => {
+  it('connects footnote references and back links', () => {
+    const { container } = render(<MarkdownPreview markdown={'Text[^1]\n\n[^1]: Note'} theme="light" />);
+    const links = [...container.querySelectorAll('a[href^="#"]')];
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
+  });
+
+  it('keeps relative addresses and drops unsafe schemes', () => {
+    const { container } = render(<MarkdownPreview markdown={'![x](sample.svg) [a](docs/a.md) [b](javascript:alert(1)) [c](data:text/html,x)'} theme="light" />);
+    expect(container.querySelector('img')).toHaveAttribute('src', 'sample.svg');
+    expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['docs/a.md', null, null]);
+  });
+});

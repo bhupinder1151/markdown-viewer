@@ -25,6 +25,8 @@ type MarkdownEditorProps = {
   value: string;
   onChange: (value: string) => void;
   theme: 'light' | 'dark';
+  /** Called with how far the editor is scrolled, from 0 (top) to 1 (bottom). */
+  onScrollRatio?: (ratio: number) => void;
 };
 
 const externalValueUpdate = Annotation.define<boolean>();
@@ -85,7 +87,7 @@ function wrapSelection(view: EditorView, marker: string) {
   return true;
 }
 
-export default function MarkdownEditor({ value, onChange, theme }: MarkdownEditorProps) {
+export default function MarkdownEditor({ value, onChange, theme, onScrollRatio }: MarkdownEditorProps) {
   const editorHostRef = useRef<HTMLDivElement | null>(null);
   const editorViewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -96,6 +98,8 @@ export default function MarkdownEditor({ value, onChange, theme }: MarkdownEdito
   }
 
   onChangeRef.current = onChange;
+  const onScrollRatioRef = useRef(onScrollRatio);
+  onScrollRatioRef.current = onScrollRatio;
 
   useEffect(() => {
     const host = editorHostRef.current;
@@ -139,7 +143,15 @@ export default function MarkdownEditor({ value, onChange, theme }: MarkdownEdito
     const view = new EditorView({ state, parent: host });
     editorViewRef.current = view;
 
+    const reportScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = view.scrollDOM;
+      const range = scrollHeight - clientHeight;
+      onScrollRatioRef.current?.(range > 0 ? scrollTop / range : 0);
+    };
+    view.scrollDOM.addEventListener('scroll', reportScroll);
+
     return () => {
+      view.scrollDOM.removeEventListener('scroll', reportScroll);
       editorViewRef.current = null;
       view.destroy();
     };
