@@ -31,7 +31,7 @@ describe('preview media zoom', () => {
     expect(screen.getByLabelText('Image zoom level')).toHaveTextContent('125%');
     expect(screen.getByLabelText('Code block zoom level')).toHaveTextContent('125%');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reset code block zoom' }));
+    fireEvent.click(screen.getByRole('button', { name: '125% Reset code block zoom' }));
     expect(screen.getByLabelText('Image zoom level')).toHaveTextContent('125%');
     expect(screen.getByLabelText('Code block zoom level')).toHaveTextContent('100%');
   });
@@ -68,7 +68,31 @@ describe('preview media zoom', () => {
 
     expect(viewer.scrollLeft).toBe(60);
     expect(viewer.scrollTop).toBe(45);
-    expect(viewer).toHaveClass('markdown-preview__image-viewer--expanded');
+    expect(viewer.parentElement).toHaveClass('markdown-preview__image-viewer--expanded');
+  });
+
+  it('keeps the controls outside the part that scrolls', async () => {
+    await show({ markdown: '![Sample image](/sample.svg)', theme: 'light' });
+    const scroller = screen.getByRole('img', { name: 'Sample image' }).parentElement!;
+    expect(scroller).not.toContainElement(screen.getByRole('button', { name: 'Zoom in image' }));
+  });
+
+  it('shows the same controls at every zoom level, so none move under a finger', async () => {
+    await show({ markdown: '```ts\nconst answer = 42\n```', theme: 'light' });
+    const before = screen.getAllByRole('button');
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in code block' }));
+    expect(screen.getAllByRole('button')).toEqual(before);
+  });
+
+  it('leaves touch scrolling of a zoomed image to the browser', async () => {
+    await show({ markdown: '![Sample image](/sample.svg)', theme: 'light' });
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in image' }));
+    const image = screen.getByRole('img', { name: 'Sample image' });
+    const down = new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 120, clientY: 90 });
+    Object.assign(down, { pointerId: 5, pointerType: 'touch' });
+    fireEvent(image, down);
+    fireEvent.pointerMove(image, { pointerId: 5, clientX: 60, clientY: 45 });
+    expect(image.parentElement!.scrollLeft).toBe(0);
   });
 
   it('lets a zoomed Mermaid diagram be panned with a pointer drag', async () => {

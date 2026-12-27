@@ -2,6 +2,8 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { background: var(--page); color: var(--text); font-family: var(--font-body); font-size: 1rem; line-height: 1.6; margin: 0; text-rendering: optimizeLegibility; }
 button, input, textarea { font: inherit; }
+/* Quick repeated taps should press the button again, not zoom the page. */
+button, a, label, summary { touch-action: manipulation; }
 button { color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

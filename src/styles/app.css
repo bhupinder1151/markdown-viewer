@@ -92,7 +92,7 @@ kbd { background: var(--surface-soft); border: 1px solid var(--border); border-r
 .is-current .document-open { border-color: var(--accent); }
 .document-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .document-open time { color: var(--muted); font-size: var(--text-sm); }
-.document-rename { display: flex; flex: 1; gap: var(--space-2); padding: var(--space-2) 0; }
+.document-rename { display: flex; flex: 1; min-width: 0; gap: var(--space-2); padding: var(--space-2) 0; }
 .document-rename input { background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--radius-sm); color: var(--text); flex: 1; min-height: 40px; min-width: 0; padding: 0 var(--space-3); }
 .dialog .documents-note { font-size: var(--text-sm); margin-top: var(--space-4); }
 .drop-hint { background: color-mix(in srgb, var(--surface) 88%, transparent); border: 3px dashed var(--accent); border-radius: var(--radius-lg); display: grid; font-size: 1.4rem; font-weight: 650; inset: var(--space-3); place-items: center; pointer-events: none; position: fixed; z-index: 50; }
@@ -124,7 +124,38 @@ kbd { background: var(--surface-soft); border: 1px solid var(--border); border-r
   .mobile-tabs button:focus-visible { outline-offset: -3px; }
   .workspace { border: 0; border-radius: 0; box-shadow: none; display: block; }
   .pane { height: 100%; }
+  /* Where the browser has no fullscreen for panes, as on iPhone, cover the page instead. */
+  .workspace--editor-expanded .editor-pane, .workspace--preview-expanded .preview-pane { inset: 0; position: fixed; z-index: 40; }
+  /* Menus open from the edge of the bar, so they always fit on the screen. */
+  .topbar { position: relative; z-index: 21; }
+  .topbar .menu { position: static; }
+  .topbar .menu-list { inset-inline-end: var(--space-2); max-width: calc(100vw - 2 * var(--space-2)); top: calc(100% + var(--space-1)); }
   .workspace-divider, .workspace--write .preview-pane, .workspace--preview .editor-pane { display: none; }
+}
+
+@media (pointer: coarse) {
+  .sync-toggle { min-height: 40px; }
+  .format-toolbar .icon-button { height: 40px; width: 40px; }
+}
+
+@media (max-width: 480px) {
+  .brand-mark { display: none; }
+  .topbar { gap: 0; }
+  .document-button { padding-inline: var(--space-2); }
+  .document-button > .icon:last-child { display: none; }
+  .dialog-body { padding: var(--space-4); }
+}
+
+/* Phones held sideways: give the height to the text. */
+@media (max-height: 500px) {
+  .app-shell { gap: 0; padding: 0; }
+  .topbar { border-radius: 0; border-width: 0 0 1px; max-width: none; min-height: 0; padding-block: 2px; }
+  .brand-mark { height: 32px; width: 32px; }
+  .workspace { border: 0; border-radius: 0; box-shadow: none; max-width: none; }
+  .mobile-tabs button { min-height: 36px; }
+  .pane-header { min-height: 40px; }
+  .format-toolbar { padding-block: 0; }
+  .word-count { display: none; }
 }
 
 @media print {

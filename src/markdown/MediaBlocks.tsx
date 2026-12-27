@@ -89,7 +89,8 @@ function useMediaPan<T extends HTMLElement>(scrollRef: { current: T | null }, zo
   const drag = useRef<{ pointerId: number; x: number; y: number; left: number; top: number; active: boolean } | null>(null);
   const [isPanning, setIsPanning] = useState(false);
   const onPointerDown: PointerEventHandler<HTMLElement> = (event) => {
-    if (zoom <= DEFAULT_MEDIA_ZOOM || event.button !== 0) return;
+    // Touch screens scroll the zoomed content themselves, and can still scroll the page past it.
+    if (zoom <= DEFAULT_MEDIA_ZOOM || event.button !== 0 || event.pointerType === 'touch') return;
     const scroller = scrollRef.current;
     if (!scroller) return;
     drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop, active: false };
@@ -133,13 +134,15 @@ function CopyButton({ value }: { value: string }) {
 
 type MediaKind = 'image' | 'diagram' | 'code';
 
+/** The level doubles as the reset button, so no control appears or moves under a finger while zooming. */
 function ZoomControls({ kind, zoom, onChange }: { kind: MediaKind; zoom: number; onChange: (zoom: number) => void }) {
+  const level = formatNumber(zoom / 100, { style: 'percent' });
   return (
     <span className="markdown-preview__zoom-controls" role="group" aria-label={t(`zoom.${kind}.group`)}>
       <button className="markdown-preview__block-button" type="button" aria-label={t(`zoom.${kind}.out`)} disabled={zoom <= MIN_MEDIA_ZOOM} onClick={() => onChange(clampMediaZoom(zoom - MEDIA_ZOOM_STEP))}>−</button>
-      <output aria-label={t(`zoom.${kind}.level`)}>{formatNumber(zoom / 100, { style: 'percent' })}</output>
+      <button className="markdown-preview__block-button markdown-preview__zoom-level" type="button" aria-label={`${level} ${t(`zoom.${kind}.reset`)}`} title={t(`zoom.${kind}.reset`)} disabled={zoom === DEFAULT_MEDIA_ZOOM} onClick={() => onChange(DEFAULT_MEDIA_ZOOM)}>{level}</button>
+      <output className="sr-only" aria-label={t(`zoom.${kind}.level`)}>{level}</output>
       <button className="markdown-preview__block-button" type="button" aria-label={t(`zoom.${kind}.in`)} disabled={zoom >= MAX_MEDIA_ZOOM} onClick={() => onChange(clampMediaZoom(zoom + MEDIA_ZOOM_STEP))}>+</button>
-      {zoom !== DEFAULT_MEDIA_ZOOM && <button className="markdown-preview__block-button" type="button" aria-label={t(`zoom.${kind}.reset`)} onClick={() => onChange(DEFAULT_MEDIA_ZOOM)}>{t('zoom.reset')}</button>}
     </span>
   );
 }
@@ -158,11 +161,12 @@ const SMALL_IMAGE_WIDTH = 160;
 export function ImagePreview({ src, alt, title }: { src: string; alt: string; title?: string }) {
   const { onFullscreen } = useContext(PreviewContext);
   const rootRef = useRef<HTMLSpanElement>(null);
+  const scrollRef = useRef<HTMLSpanElement>(null);
   const [zoom, setZoom] = useState(DEFAULT_MEDIA_ZOOM);
   const [naturalWidth, setNaturalWidth] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const mediaFullscreen = useMediaFullscreen(rootRef, setZoom);
-  const pan = useMediaPan(rootRef, zoom);
+  const pan = useMediaPan(scrollRef, zoom);
 
   useEffect(() => setFailed(false), [src]);
 
@@ -181,7 +185,7 @@ export function ImagePreview({ src, alt, title }: { src: string; alt: string; ti
           <ExpandButton kind="image" isOpen={mediaFullscreen.active} onClick={() => void mediaFullscreen.toggle(onFullscreen)} />
         </span>
       )}
-      {image}
+      <span ref={scrollRef} className="markdown-preview__image-scroll">{image}</span>
     </span>
   );
 }
@@ -242,7 +246,7 @@ function MermaidDiagram({ source }: { source: string }) {
   return (
     <section ref={rootRef} className={`markdown-preview__diagram${mediaFullscreen.expanded ? ' markdown-preview__diagram--expanded' : ''}`} aria-label={t('diagram.label')} style={mediaStyle(zoom, naturalWidth)}>
       <header className="markdown-preview__block-toolbar">
-        <span>Mermaid</span>
+        <span className="markdown-preview__block-name">Mermaid</span>
         <span className="markdown-preview__block-actions">
           <ZoomControls kind="diagram" zoom={zoom} onChange={setZoom} />
           <ExpandButton kind="diagram" isOpen={mediaFullscreen.active} onClick={() => void mediaFullscreen.toggle(onFullscreen)} />
@@ -269,7 +273,7 @@ function CodeBlock({ className, value, content }: { className?: string; value: s
   return (
     <section ref={rootRef} className={`markdown-preview__code-block${mediaFullscreen.expanded ? ' markdown-preview__code-block--expanded' : ''}`} style={{ '--code-zoom': zoom / 100 } as CSSProperties}>
       <header className="markdown-preview__block-toolbar">
-        <span>{language}</span>
+        <span className="markdown-preview__block-name">{language}</span>
         <span className="markdown-preview__block-actions">
           <ZoomControls kind="code" zoom={zoom} onChange={setZoom} />
           <CopyButton value={value} />
