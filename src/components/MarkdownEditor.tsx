@@ -6,7 +6,8 @@ import {
   indentOnInput,
   syntaxHighlighting,
 } from '@codemirror/language';
-import { Annotation, EditorSelection, EditorState } from '@codemirror/state';
+import { openSearchPanel, search, searchKeymap } from '@codemirror/search';
+import { Annotation, EditorState } from '@codemirror/state';
 import {
   crosshairCursor,
   drawSelection,
@@ -19,11 +20,13 @@ import {
   rectangularSelection,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
-import { useEffect, useRef } from 'react';
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { t } from '../i18n';
+import { formatChange, type Format } from './formatting';
 import './MarkdownEditor.css';
 
 type MarkdownEditorProps = {
+  ref?: Ref<EditorHandle>;
   /** Changing this starts a fresh undo history, so undo never crosses between documents. */
   documentId: string;
   value: string;
@@ -57,18 +60,27 @@ const highlighting = HighlightStyle.define([
   { tag: [tags.processingInstruction, tags.contentSeparator, tags.meta], color: 'var(--muted)' },
 ]);
 
-function wrapSelection(view: EditorView, marker: string) {
-  const { from, to } = view.state.selection.main;
-  const selected = view.state.sliceDoc(from, to);
-  const cursorStart = from + marker.length;
-  view.dispatch({
-    changes: { from, to, insert: `${marker}${selected}${marker}` },
-    selection: EditorSelection.range(cursorStart, cursorStart + selected.length),
-  });
+/** CodeMirror's own search panel looks its words up here. */
+const phrases = EditorState.phrases.of({
+  Find: t('find.find'), Replace: t('find.replace'), next: t('find.next'), previous: t('find.previous'), all: t('find.all'),
+  'match case': t('find.matchCase'), regexp: t('find.regexp'), 'by word': t('find.byWord'), replace: t('find.replaceOne'), 'replace all': t('find.replaceAll'),
+  close: t('find.close'), 'current match': t('find.current'), 'on line': t('find.onLine'),
+  'replaced match on line $': t('find.replacedMatch'), 'replaced $ matches': t('find.replacedCount'),
+});
+
+function applyFormat(view: EditorView, format: Format): boolean {
+  view.dispatch(view.state.update(formatChange(view.state, format, { linkText: t('format.linkText'), column: t('format.column') }), { scrollIntoView: true, userEvent: 'input.format' }));
+  view.focus();
   return true;
 }
 
-export default function MarkdownEditor({ documentId, value, onChange, onScrollRatio }: MarkdownEditorProps) {
+export interface EditorHandle {
+  format: (format: Format) => void;
+  find: () => void;
+  goToLine: (line: number) => void;
+}
+
+export default function MarkdownEditor({ ref, documentId, value, onChange, onScrollRatio }: MarkdownEditorProps) {
   const editorHostRef = useRef<HTMLDivElement | null>(null);
   const editorViewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -101,10 +113,14 @@ export default function MarkdownEditor({ documentId, value, onChange, onScrollRa
         // Each line follows its own language, so right-to-left text reads naturally.
         EditorView.perLineTextDirection.of(true),
         editorTheme,
+        search({ top: true }),
+        phrases,
         keymap.of([
-          { key: 'Mod-b', run: (view) => wrapSelection(view, '**') },
-          { key: 'Mod-i', run: (view) => wrapSelection(view, '_') },
-          { key: 'Mod-`', run: (view) => wrapSelection(view, '`') },
+          { key: 'Mod-b', run: (view) => applyFormat(view, 'bold') },
+          { key: 'Mod-i', run: (view) => applyFormat(view, 'italic') },
+          { key: 'Mod-`', run: (view) => applyFormat(view, 'code') },
+          { key: 'Mod-k', run: (view) => applyFormat(view, 'link') },
+          ...searchKeymap,
           ...defaultKeymap,
           ...historyKeymap,
           indentWithTab,
@@ -145,6 +161,17 @@ export default function MarkdownEditor({ documentId, value, onChange, onScrollRa
       annotations: externalValueUpdate.of(true),
     });
   }, [value]);
+
+  useImperativeHandle(ref, () => ({
+    format: (format) => { if (editorViewRef.current) applyFormat(editorViewRef.current, format); },
+    find: () => { if (editorViewRef.current) openSearchPanel(editorViewRef.current); },
+    goToLine: (line) => {
+      const view = editorViewRef.current;
+      if (!view) return;
+      const { from } = view.state.doc.line(Math.min(Math.max(1, line), view.state.doc.lines));
+      view.dispatch({ selection: { anchor: from }, effects: EditorView.scrollIntoView(from, { y: 'start', yMargin: 16 }) });
+    },
+  }), []);
 
   return <div ref={editorHostRef} className="markdown-editor" />;
 }

@@ -16,6 +16,8 @@
   --danger: #a3341f;
   --editor-active: #f0f3ed;
   --editor-selection: #c9e2d7;
+  --search-match: #fbe3b8;
+  --search-current: #f6c981;
   --syntax-link: #28598c;
   --syntax-code: #8a4b12;
   --shadow: 0 12px 36px rgb(24 45 35 / .1);
@@ -63,6 +65,8 @@
   --danger: #ffab9c;
   --editor-active: #222d29;
   --editor-selection: #35594c;
+  --search-match: #4d4022;
+  --search-current: #6f5820;
   --syntax-link: #9ac7f0;
   --syntax-code: #efbf8c;
   --shadow: 0 12px 36px rgb(0 0 0 / .32);

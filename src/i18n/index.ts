@@ -33,6 +33,12 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions):
   return new Intl.NumberFormat(formatLocale, options).format(value)
 }
 
+/** Picks the right plural form, using the `.one`, `.few`, `.other` and similar entries a language defines. */
+export function tCount(key: 'count.words' | 'count.minutes', count: number): string {
+  const form = `${key}.${new Intl.PluralRules(language).select(count)}` as MessageKey
+  return t(form in catalogues[language] ? form : `${key}.other`, { count: formatNumber(count) })
+}
+
 /** Date and time in the reader's own time zone. */
 export function formatDate(timestamp: number): string {
   return new Intl.DateTimeFormat(formatLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)

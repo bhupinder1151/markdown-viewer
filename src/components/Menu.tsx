@@ -35,6 +35,6 @@ export default function Menu({ label, icon, className = 'button', children }: Me
   )
 }
 
-export function MenuItem({ icon, children, onClick, disabled }: { icon: IconName; children: ReactNode; onClick: () => void; disabled?: boolean }) {
-  return <button className="menu-item" type="button" onClick={onClick} disabled={disabled}><Icon name={icon} /><span>{children}</span></button>
+export function MenuItem({ icon, children, hint, onClick, disabled }: { icon: IconName; children: ReactNode; hint?: string; onClick: () => void; disabled?: boolean }) {
+  return <button className="menu-item" type="button" onClick={onClick} disabled={disabled}><Icon name={icon} /><span>{children}{hint && <small>{hint}</small>}</span></button>
 }

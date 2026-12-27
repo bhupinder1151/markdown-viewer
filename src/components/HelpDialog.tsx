@@ -11,6 +11,8 @@ export default function HelpDialog({ isOpen, onClose }: { isOpen: boolean; onClo
     [t('help.bold'), `${modifier} B`],
     [t('help.italic'), `${modifier} I`],
     [t('help.code'), `${modifier} \``],
+    [t('help.link'), `${modifier} K`],
+    [t('help.find'), `${modifier} F`],
     [t('help.indent'), 'Tab'],
     [t('help.leave'), t('help.leaveKeys')],
   ]

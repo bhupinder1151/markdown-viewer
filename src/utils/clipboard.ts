@@ -16,3 +16,12 @@ export async function copyText(text: string): Promise<boolean> {
     return copied
   }
 }
+
+/** Copies text with its formatting, plus a plain version for places that only take plain text. */
+export async function copyFormatted(html: string, plain: string): Promise<boolean> {
+  if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) return copyText(plain)
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })])
+    return true
+  } catch { return copyText(plain) }
+}

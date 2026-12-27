@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from 'react'
 import DocumentsDialog from './components/DocumentsDialog'
 import HelpDialog from './components/HelpDialog'
 import Icon from './components/Icon'
-import MarkdownEditor from './components/MarkdownEditor'
+import FormatToolbar from './components/FormatToolbar'
+import MarkdownEditor, { type EditorHandle } from './components/MarkdownEditor'
 import Menu, { MenuItem } from './components/Menu'
 import Toast, { type ToastMessage } from './components/Toast'
 import { createBackup, parseBackup } from './documents/backup'
@@ -13,18 +14,21 @@ import { usePreviewExport } from './hooks/usePreviewExport'
 import { useSplitPane } from './hooks/useSplitPane'
 import { useSyncScroll } from './hooks/useSyncScroll'
 import { useTheme } from './hooks/useTheme'
-import { formatNumber, t } from './i18n'
-import MarkdownPreview from './markdown/MarkdownPreview'
+import { formatNumber, t, tCount } from './i18n'
+import MarkdownPreview, { type DocumentSummary } from './markdown/MarkdownPreview'
+import type { OutlineItem } from './markdown/pipeline'
 import { starterMarkdown } from './starter'
-import { copyText } from './utils/clipboard'
+import { copyFormatted, copyText } from './utils/clipboard'
 import { downloadFile } from './utils/download'
+import { exportableMarkup } from './utils/exportHtml'
 import { readTextFile } from './utils/readTextFile'
 import './styles/app.css'
 
 type MobilePane = 'write' | 'preview'
 
+const READING_WORDS_PER_MINUTE = 230
 const SAVE_LABELS = { saved: 'app.saved', saving: 'app.saving', failed: 'app.saveFailed' } as const
-const COPY_LABELS = { idle: 'action.copyMarkdown', copied: 'action.copied', failed: 'action.copyFailed' } as const
+const COPY_LABELS = { idle: 'action.copy', copied: 'action.copied', failed: 'action.copyFailed' } as const
 
 export default function App() {
   const { documents, current, status: saveStatus, setText, createDocument, openDocument, renameDocument, deleteDocument, restoreDocument } = useDocuments()
@@ -34,7 +38,9 @@ export default function App() {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [isDocumentsOpen, setIsDocumentsOpen] = useState(false)
+  const [summary, setSummary] = useState<DocumentSummary>({ outline: [], words: 0 })
   const [toast, setToast] = useState<ToastMessage | null>(null)
+  const editorRef = useRef<EditorHandle>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { theme, toggleTheme } = useTheme()
   const split = useSplitPane()
@@ -47,9 +53,18 @@ export default function App() {
   // A different document starts at the top.
   useEffect(() => { if (previewContentRef.current) previewContentRef.current.scrollTop = 0 }, [current.id, previewContentRef])
 
-  const copyMarkdown = async () => {
-    setCopyStatus(await copyText(markdown) ? 'copied' : 'failed')
+  const showCopyResult = (ok: boolean) => {
+    setCopyStatus(ok ? 'copied' : 'failed')
     window.setTimeout(() => setCopyStatus('idle'), 1800)
+  }
+  const copyMarkdown = async () => showCopyResult(await copyText(markdown))
+  const copyRichText = async () => {
+    const preview = previewContentRef.current
+    showCopyResult(await (preview ? copyFormatted(exportableMarkup(preview), markdown) : copyText(markdown)))
+  }
+  const goToHeading = ({ id, line }: OutlineItem) => {
+    editorRef.current?.goToLine(line)
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
   }
   const create = (text: string, name = ''): boolean => {
     const ok = createDocument(text, name)
@@ -99,7 +114,10 @@ export default function App() {
         <div className="topbar-actions">
           <button className="button" type="button" aria-label={t('action.open')} title={t('action.openHint')} onClick={() => fileInputRef.current?.click()}><Icon name="open" /><span>{t('action.open')}</span></button>
           <input ref={fileInputRef} type="file" multiple accept=".md,.markdown,.txt,.json,text/markdown,text/plain" aria-label={t('action.fileInput')} hidden onChange={(event) => void chooseFiles(event)} />
-          <button className="button" type="button" aria-label={copyLabel} title={copyLabel} onClick={() => void copyMarkdown()}><Icon name={copyStatus === 'copied' ? 'check' : 'copy'} /><span>{copyLabel}</span></button>
+          <Menu label={copyLabel} icon={copyStatus === 'copied' ? 'check' : 'copy'}>
+            <MenuItem icon="copy" onClick={() => void copyMarkdown()}>{t('action.copyMarkdown')}</MenuItem>
+            <MenuItem icon="text" onClick={() => void copyRichText()} hint={t('action.copyFormattedHint')}>{t('action.copyFormatted')}</MenuItem>
+          </Menu>
           <button className="icon-button" type="button" aria-label={t(theme === 'light' ? 'action.toDark' : 'action.toLight')} title={t(theme === 'light' ? 'action.toDark' : 'action.toLight')} onClick={toggleTheme}><Icon name={theme === 'light' ? 'moon' : 'sun'} /></button>
           <button className="icon-button" type="button" aria-label={t('action.help')} title={t('action.help')} onClick={() => setIsHelpOpen(true)}><Icon name="help" /></button>
           <Menu label={t('action.export')} icon="download" className="button button--primary">
@@ -120,16 +138,22 @@ export default function App() {
             <label className="sync-toggle"><input type="checkbox" checked={isSyncScroll} onChange={(event) => setIsSyncScroll(event.target.checked)} />{t('pane.syncScroll')}</label>
             <button className="icon-button" type="button" aria-label={t(editorPane.isOpen ? 'pane.closeEditor' : 'pane.expandEditor')} title={t(editorPane.isOpen ? 'pane.closeEditor' : 'pane.expandEditor')} onClick={() => void editorPane.toggle()}><Icon name={editorPane.isOpen ? 'shrink' : 'expand'} /></button>
           </div>
-          <MarkdownEditor documentId={current.id} value={markdown} onChange={setText} onScrollRatio={onEditorScroll} />
+          <FormatToolbar onFormat={(format) => editorRef.current?.format(format)} onFind={() => editorRef.current?.find()} />
+          <MarkdownEditor ref={editorRef} documentId={current.id} value={markdown} onChange={setText} onScrollRatio={onEditorScroll} />
+          <p className="word-count">{tCount('count.words', summary.words)}{summary.words > 0 && <> · {tCount('count.minutes', Math.max(1, Math.round(summary.words / READING_WORDS_PER_MINUTE)))}</>}</p>
         </section>
         <div {...split.separatorProps} />
         <section ref={previewPane.paneRef} className="pane preview-pane" aria-label={t('pane.rendered')}>
           <div className="pane-header">
             <h2>{t('pane.preview')}</h2>
+            <Menu label={t('outline.button')} icon="outline">
+              {summary.outline.length === 0 && <p className="menu-empty">{t('outline.empty')}</p>}
+              {summary.outline.map((item) => <button key={item.id} className="menu-item outline-item" type="button" dir="auto" style={{ '--depth': item.depth - 1 } as CSSProperties} onClick={() => goToHeading(item)}>{item.text}</button>)}
+            </Menu>
             <button className="icon-button" type="button" aria-label={t(previewPane.isOpen ? 'pane.closePreview' : 'pane.expandPreview')} title={t(previewPane.isOpen ? 'pane.closePreview' : 'pane.expandPreview')} onClick={() => void previewPane.toggle()}><Icon name={previewPane.isOpen ? 'shrink' : 'expand'} /></button>
           </div>
           <div className="preview-content" ref={previewContentRef} tabIndex={-1}>
-            <MarkdownPreview markdown={markdown} theme={isExporting ? 'light' : theme} onFullscreen={onFullscreen} />
+            <MarkdownPreview markdown={markdown} theme={isExporting ? 'light' : theme} onFullscreen={onFullscreen} onSummary={setSummary} />
           </div>
         </section>
       </main>

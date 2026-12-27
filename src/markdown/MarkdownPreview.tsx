@@ -9,9 +9,11 @@ import type { OutlineItem } from './pipeline';
 import { useRenderedMarkdown } from './useRenderedMarkdown';
 import './MarkdownPreview.css';
 
+export interface DocumentSummary { outline: OutlineItem[]; words: number }
+
 export interface MarkdownPreviewProps extends PreviewSettings {
   markdown: string;
-  onOutline?: (outline: OutlineItem[]) => void;
+  onSummary?: (summary: DocumentSummary) => void;
 }
 
 function Link({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) {
@@ -38,11 +40,11 @@ const Block = memo(function Block({ json }: { json: string }) {
   return toJsxRuntime(JSON.parse(json) as ElementContent, { Fragment, jsx, jsxs, components, ignoreInvalidStyle: true });
 });
 
-function MarkdownPreview({ markdown, theme, onFullscreen, onOutline }: MarkdownPreviewProps) {
-  const { blocks, outline, failed, isCurrent } = useRenderedMarkdown(markdown);
+function MarkdownPreview({ markdown, theme, onFullscreen, onSummary }: MarkdownPreviewProps) {
+  const { blocks, outline, words, failed, isCurrent } = useRenderedMarkdown(markdown);
   const settings = useMemo(() => ({ theme, onFullscreen }), [theme, onFullscreen]);
 
-  useEffect(() => onOutline?.(outline), [outline, onOutline]);
+  useEffect(() => onSummary?.({ outline, words }), [outline, words, onSummary]);
 
   return (
     <PreviewContext.Provider value={settings}>
