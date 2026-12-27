@@ -4,9 +4,9 @@ export type SaveStatus = 'saved' | 'saving' | 'failed'
 const SAVE_DELAY_MS = 300
 
 /** Saves shortly after the last change, and straight away when the page is hidden or closed. */
-export function useAutosave(value: string, save: (value: string) => boolean) {
+export function useAutosave<T extends object>(value: T, save: (value: T) => boolean) {
   const [status, setStatus] = useState<SaveStatus>('saved')
-  const pending = useRef<string | null>(null)
+  const pending = useRef<T | null>(null)
   const saveRef = useRef(save)
   saveRef.current = save
   const previous = useRef(value)
@@ -19,7 +19,7 @@ export function useAutosave(value: string, save: (value: string) => boolean) {
   }, [])
 
   /** Records a value that is already in storage, so it is not written back. */
-  const markSaved = useCallback((saved: string) => { pending.current = null; previous.current = saved; setStatus('saved') }, [])
+  const markSaved = useCallback((saved: T) => { pending.current = null; previous.current = saved; setStatus('saved') }, [])
 
   useEffect(() => {
     if (previous.current === value) return

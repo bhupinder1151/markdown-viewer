@@ -14,6 +14,10 @@ const paths = {
   print: <><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3" /><path d="M7 14h10v7H7Z" /></>,
   code: <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />,
   chevron: <path d="m7 10 5 5 5-5" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  pencil: <path d="m4 20 1-4.5L16.5 4 20 7.500 8.500 19 4 20Z" />,
+  trash: <path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5" />,
+  file: <><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v5h5" /></>,
   close: <path d="M6 6l12 12M18 6 6 18" />,
 } satisfies Record<string, ReactNode>
 

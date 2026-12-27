@@ -12,6 +12,11 @@ export function exportableMarkup(preview: HTMLElement): string {
     image.setAttribute('src', (image as HTMLImageElement).src)
     image.removeAttribute('loading')
   })
+  // Keep diagrams at their own size instead of stretching them across the page.
+  copy.querySelectorAll<SVGElement>('.markdown-preview__diagram-svg svg').forEach((drawing) => {
+    const width = Number(drawing.getAttribute('viewBox')?.split(/[\s,]+/)[2])
+    if (width) drawing.style.maxWidth = `min(100%, ${Math.ceil(width)}px)`
+  })
   return copy.innerHTML
 }
 

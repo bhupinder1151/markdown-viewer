@@ -76,19 +76,15 @@ describe('files, printing and scrolling', () => {
   const chooseFile = (content: string) =>
     fireEvent.change(screen.getByLabelText('Markdown file'), { target: { files: [{ name: 'notes.md', text: async () => content }] } });
 
-  it('loads an opened Markdown file into the draft', async () => {
-    render(<App />);
-    chooseFile('# From disk');
-    await waitFor(() => expect(localStorage.getItem('markdown-viewer:draft')).toBe('# From disk'));
-  });
+  const savedTexts = () => Object.keys(localStorage).filter((key) => key.startsWith('markdown-viewer:document:')).map((key) => localStorage.getItem(key));
 
-  it('keeps an edited draft when replacing it is declined', async () => {
+  it('opens a file as a new document and keeps the existing one', async () => {
     localStorage.setItem('markdown-viewer:draft', '# Mine');
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<App />);
     chooseFile('# From disk');
-    await waitFor(() => expect(confirm).toHaveBeenCalled());
-    expect(localStorage.getItem('markdown-viewer:draft')).toBe('# Mine');
+    expect(await screen.findByRole('heading', { name: 'From disk' })).toBeInTheDocument();
+    expect(savedTexts().sort()).toEqual(['# From disk', '# Mine']);
+    expect(screen.getByRole('button', { name: 'Documents. Current: notes' })).toBeInTheDocument();
   });
 
   it('prints in the light theme and then restores the chosen theme', async () => {
@@ -106,18 +102,20 @@ describe('files, printing and scrolling', () => {
     expect(screen.getByLabelText('Rendered Markdown preview')).toHaveClass('markdown-preview--dark');
   });
 
-  it('warns when the browser refuses to store the draft', async () => {
-    localStorage.setItem('markdown-viewer:draft', '');
+  it('says so when the browser has no room, and keeps the open document', async () => {
+    localStorage.setItem('markdown-viewer:draft', '# Mine');
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     render(<App />);
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
     chooseFile('# From disk');
-    fireEvent.click(document.body);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/not saved/i));
+    await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.stringMatching(/no room/i)));
+    expect(await screen.findByRole('heading', { name: 'Mine' })).toBeInTheDocument();
   });
 
   it('follows changes saved by another tab', async () => {
     render(<App />);
-    fireEvent(window, new StorageEvent('storage', { key: 'markdown-viewer:draft', newValue: '# Other tab' }));
+    const key = `markdown-viewer:document:${localStorage.getItem('markdown-viewer:current-document')}`;
+    fireEvent(window, new StorageEvent('storage', { key, newValue: '# Other tab' }));
     expect(await screen.findByRole('heading', { name: 'Other tab' })).toBeInTheDocument();
   });
 

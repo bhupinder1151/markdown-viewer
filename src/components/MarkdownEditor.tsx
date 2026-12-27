@@ -24,6 +24,8 @@ import { t } from '../i18n';
 import './MarkdownEditor.css';
 
 type MarkdownEditorProps = {
+  /** Changing this starts a fresh undo history, so undo never crosses between documents. */
+  documentId: string;
   value: string;
   onChange: (value: string) => void;
   /** Called with how far the editor is scrolled, from 0 (top) to 1 (bottom). */
@@ -66,7 +68,7 @@ function wrapSelection(view: EditorView, marker: string) {
   return true;
 }
 
-export default function MarkdownEditor({ value, onChange, onScrollRatio }: MarkdownEditorProps) {
+export default function MarkdownEditor({ documentId, value, onChange, onScrollRatio }: MarkdownEditorProps) {
   const editorHostRef = useRef<HTMLDivElement | null>(null);
   const editorViewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -130,9 +132,9 @@ export default function MarkdownEditor({ value, onChange, onScrollRatio }: Markd
       editorViewRef.current = null;
       view.destroy();
     };
-    // The view is deliberately created only once; later prop changes dispatch targeted updates below.
+    // Created once per document; later prop changes dispatch targeted updates below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [documentId]);
 
   useEffect(() => {
     const view = editorViewRef.current;

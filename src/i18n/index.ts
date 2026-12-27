@@ -33,4 +33,9 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions):
   return new Intl.NumberFormat(formatLocale, options).format(value)
 }
 
+/** Date and time in the reader's own time zone. */
+export function formatDate(timestamp: number): string {
+  return new Intl.DateTimeFormat(formatLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)
+}
+
 export function isRtl(): boolean { return document.documentElement.dir === 'rtl' }

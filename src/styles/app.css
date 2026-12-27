@@ -33,13 +33,14 @@
 .menu-item .icon { color: var(--muted); }
 
 /* Workspace */
-.workspace { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); display: grid; flex: 1; grid-template-rows: minmax(0, 1fr); margin-inline: auto; max-width: 1600px; min-height: 0; overflow: hidden; width: 100%; }
+.workspace { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); display: grid; flex: 1; grid-template-rows: minmax(0, 1fr); margin-inline: auto; max-width: 1600px; min-height: 0; overflow: clip; width: 100%; }
 .pane { background: var(--surface); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .pane-header { align-items: center; border-bottom: 1px solid var(--border); display: flex; flex: none; gap: var(--space-2); min-height: 48px; padding-inline: var(--space-4) var(--space-1); }
 .pane-header h2 { font-size: var(--text-sm); font-weight: 650; margin: 0; margin-inline-end: auto; }
 .sync-toggle { align-items: center; color: var(--muted); cursor: pointer; display: inline-flex; font-size: var(--text-sm); gap: var(--space-2); min-height: 32px; white-space: nowrap; }
 .sync-toggle input { accent-color: var(--accent); height: 16px; margin: 0; width: 16px; }
-.preview-content { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+/* Positioned so that visually hidden labels inside a document cannot stretch the page. */
+.preview-content { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .workspace-divider { background: var(--surface); cursor: col-resize; position: relative; touch-action: none; z-index: 2; }
 .workspace-divider::before { background: var(--border); content: ''; inset-block: 0; inset-inline-start: 4px; position: absolute; width: 1px; }
 .workspace-divider::after { background: var(--control-border); border-radius: 2px; content: ''; height: 32px; inset-inline-start: 3px; position: absolute; top: calc(50% - 16px); width: 3px; }
@@ -67,6 +68,28 @@
 .shortcuts dd { margin: 0; }
 kbd { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 5px; color: var(--text); font: .8rem/1.4 var(--font-mono); padding: .1rem .4rem; white-space: nowrap; }
 
+/* Documents */
+.document-button { flex: 0 1 auto; min-width: 0; }
+.document-button > span { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+.document-button > .icon:first-child { color: var(--muted); }
+.document-button > .icon:last-child { color: var(--muted); height: 14px; width: 14px; }
+.button--outline { border-color: var(--control-border); }
+.documents-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-4); }
+.documents-list { border-top: 1px solid var(--border); list-style: none; margin: 0; padding: 0; }
+.documents-list li { align-items: center; border-bottom: 1px solid var(--border); display: flex; gap: var(--space-1); }
+.document-open { background: none; border: 0; border-inline-start: 3px solid transparent; cursor: pointer; display: grid; flex: 1; min-width: 0; padding: var(--space-3) var(--space-2); text-align: start; }
+.document-open:hover { background: var(--surface-soft); }
+.is-current .document-open { border-color: var(--accent); }
+.document-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.document-open time { color: var(--muted); font-size: var(--text-sm); }
+.document-rename { display: flex; flex: 1; gap: var(--space-2); padding: var(--space-2) 0; }
+.document-rename input { background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--radius-sm); color: var(--text); flex: 1; min-height: 40px; min-width: 0; padding: 0 var(--space-3); }
+.dialog .documents-note { font-size: var(--text-sm); margin-top: var(--space-4); }
+.drop-hint { background: color-mix(in srgb, var(--surface) 88%, transparent); border: 3px dashed var(--accent); border-radius: var(--radius-lg); display: grid; font-size: 1.4rem; font-weight: 650; inset: var(--space-3); place-items: center; pointer-events: none; position: fixed; z-index: 50; }
+.toast-region { bottom: var(--space-6); inset-inline: var(--space-4); display: flex; justify-content: center; pointer-events: none; position: fixed; z-index: 60; }
+.toast { align-items: center; background: var(--text); border-radius: var(--radius-md); box-shadow: var(--shadow); color: var(--surface); display: flex; font-size: var(--text-md); gap: var(--space-4); max-width: 32rem; min-height: 48px; padding: var(--space-1) var(--space-4); pointer-events: auto; }
+.toast button { background: none; border: 0; color: inherit; cursor: pointer; font-weight: 700; min-height: 40px; text-decoration: underline; text-underline-offset: .2em; }
+
 .crash-screen { margin: 15vh auto; max-width: 36rem; padding-inline: var(--space-4); }
 .crash-screen h1 { font-family: var(--font-display); }
 .crash-screen textarea { font: .75rem/1.5 var(--font-mono); width: 100%; }
@@ -74,8 +97,8 @@ kbd { background: var(--surface-soft); border: 1px solid var(--border); border-r
 .mobile-tabs { display: none; }
 
 @media (max-width: 1080px) {
-  .topbar .button > span, .save-status:not(.save-status--failed) { display: none; }
-  .topbar .button:not(.button--primary) { padding: 0; width: 40px; }
+  .topbar-actions .button > span, .save-status:not(.save-status--failed) { display: none; }
+  .topbar-actions .button:not(.button--primary) { padding: 0; width: 40px; }
 }
 
 @media (max-width: 780px) {
@@ -97,6 +120,6 @@ kbd { background: var(--surface-soft); border: 1px solid var(--border); border-r
   @page { margin: 14mm; }
   html, body { background: #fff; }
   .app-shell, .workspace, .preview-content { background: #fff; border: 0; box-shadow: none; display: block !important; height: auto; max-width: none; min-height: 0; overflow: visible; padding: 0; }
-  .topbar, .mobile-tabs, .editor-pane, .workspace-divider, .pane-header, .dialog { display: none !important; }
+  .topbar, .mobile-tabs, .editor-pane, .workspace-divider, .pane-header, .dialog, .toast-region, .drop-hint { display: none !important; }
   .preview-pane { background: #fff; display: block !important; height: auto !important; }
 }

@@ -11,6 +11,20 @@ export interface PreviewSettings {
   onFullscreen?: (target: HTMLElement) => void;
 }
 
+/** Mermaid computes shades itself, so it needs plain colours rather than CSS variables. */
+const DIAGRAM_COLOURS = {
+  light: {
+    useGradient: false, dropShadow: 'none', darkMode: false, background: '#fbfcfa', fontFamily: "'DM Sans Variable', system-ui, sans-serif",
+    primaryColor: '#dcebe4', primaryTextColor: '#1c2925', primaryBorderColor: '#176b58', lineColor: '#55635c', textColor: '#1c2925',
+    secondaryColor: '#f6e6d2', secondaryBorderColor: '#b45f06', tertiaryColor: '#f0f3ed', tertiaryBorderColor: '#7d8b83',
+  },
+  dark: {
+    useGradient: false, dropShadow: 'none', darkMode: true, background: '#1b2421', fontFamily: "'DM Sans Variable', system-ui, sans-serif",
+    primaryColor: '#24433a', primaryTextColor: '#e9f0ea', primaryBorderColor: '#7ad5b1', lineColor: '#a9b7ae', textColor: '#e9f0ea',
+    secondaryColor: '#463722', secondaryBorderColor: '#ffc56e', tertiaryColor: '#25312d', tertiaryBorderColor: '#7f9087',
+  },
+};
+
 export const PreviewContext = createContext<PreviewSettings>({ theme: 'light' });
 
 function languageFromClassName(className?: string) {
@@ -197,7 +211,8 @@ function MermaidDiagram({ source }: { source: string }) {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: theme === 'dark' ? 'dark' : 'default',
+          theme: 'base',
+          themeVariables: DIAGRAM_COLOURS[theme],
           suppressErrorRendering: true,
         });
         const { svg } = await mermaid.render(`markdown-mermaid-${instanceId}`, source);

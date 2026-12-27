@@ -18,6 +18,8 @@ export function useSplitPane() {
   const workspaceRef = useRef<HTMLElement>(null)
   // Pointer events can arrive faster than React re-renders, so handlers read this, not the state.
   const dragging = useRef(false)
+  // Where on the divider it was grabbed, so it does not jump when pressed.
+  const grabOffset = useRef(0)
 
   const getWidth = useCallback(() => {
     const measured = workspaceRef.current?.clientWidth ?? 0
@@ -50,9 +52,10 @@ export function useSplitPane() {
     event.currentTarget.setPointerCapture?.(event.pointerId)
     dragging.current = true
     setIsDragging(true)
-    setFromPointer(event.clientX)
+    const divider = event.currentTarget.getBoundingClientRect()
+    grabOffset.current = event.clientX - (isRtl() ? divider.right : divider.left)
   }
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (dragging.current) setFromPointer(event.clientX) }
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (dragging.current) setFromPointer(event.clientX - grabOffset.current) }
   const stopDragging = () => { dragging.current = false; setIsDragging(false) }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
