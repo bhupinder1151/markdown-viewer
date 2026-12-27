@@ -1,12 +1,12 @@
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { markdown } from '@codemirror/lang-markdown';
+import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import {
   bracketMatching,
-  defaultHighlightStyle,
+  HighlightStyle,
   indentOnInput,
   syntaxHighlighting,
 } from '@codemirror/language';
-import { Annotation, Compartment, EditorSelection, EditorState } from '@codemirror/state';
+import { Annotation, EditorSelection, EditorState } from '@codemirror/state';
 import {
   crosshairCursor,
   drawSelection,
@@ -18,63 +18,44 @@ import {
   lineNumbers,
   rectangularSelection,
 } from '@codemirror/view';
+import { tags } from '@lezer/highlight';
 import { useEffect, useRef } from 'react';
+import { t } from '../i18n';
 import './MarkdownEditor.css';
 
 type MarkdownEditorProps = {
+  /** Changing this starts a fresh undo history, so undo never crosses between documents. */
+  documentId: string;
   value: string;
   onChange: (value: string) => void;
-  theme: 'light' | 'dark';
   /** Called with how far the editor is scrolled, from 0 (top) to 1 (bottom). */
   onScrollRatio?: (ratio: number) => void;
 };
 
 const externalValueUpdate = Annotation.define<boolean>();
 
-const lightTheme = EditorView.theme({
-  '&': {
-    backgroundColor: 'var(--editor-background, #fbfbfa)',
-    color: 'var(--editor-foreground, #20211f)',
-  },
-  '.cm-content': { caretColor: 'var(--editor-caret, #1f6f5b)' },
-  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--editor-caret, #1f6f5b)' },
-  '.cm-activeLine': { backgroundColor: 'var(--editor-active-line, #f0f3ee)' },
-  '.cm-activeLineGutter': { backgroundColor: 'var(--editor-active-gutter, #e8eee8)' },
-  '.cm-gutters': {
-    backgroundColor: 'var(--editor-gutter, #f6f7f4)',
-    borderRight: '1px solid var(--editor-gutter-border, #e2e5df)',
-    color: 'var(--editor-line-number, #7a8178)',
-  },
-  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
-    backgroundColor: 'var(--editor-selection, #cde3da)',
-  },
+/** Colours come from the shared design tokens, so one theme serves light and dark. */
+const editorTheme = EditorView.theme({
+  '&': { backgroundColor: 'var(--surface)', color: 'var(--text)' },
+  '.cm-content': { caretColor: 'var(--accent)' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent)', borderLeftWidth: '2px' },
+  '.cm-activeLine': { backgroundColor: 'var(--editor-active)' },
+  '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--text)' },
+  '.cm-gutters': { backgroundColor: 'var(--surface)', border: '0', color: 'var(--muted)' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'var(--editor-selection)' },
 });
 
-const darkTheme = EditorView.theme(
-  {
-    '&': {
-      backgroundColor: 'var(--editor-background, #1e2421)',
-      color: 'var(--editor-foreground, #e7ebe5)',
-    },
-    '.cm-content': { caretColor: 'var(--editor-caret, #9ed7bd)' },
-    '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--editor-caret, #9ed7bd)' },
-    '.cm-activeLine': { backgroundColor: 'var(--editor-active-line, #28312c)' },
-    '.cm-activeLineGutter': { backgroundColor: 'var(--editor-active-gutter, #303b35)' },
-    '.cm-gutters': {
-      backgroundColor: 'var(--editor-gutter, #202722)',
-      borderRight: '1px solid var(--editor-gutter-border, #374139)',
-      color: 'var(--editor-line-number, #9ca69e)',
-    },
-    '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
-      backgroundColor: 'var(--editor-selection, #3d6655)',
-    },
-  },
-  { dark: true },
-);
-
-function editorTheme(theme: MarkdownEditorProps['theme']) {
-  return theme === 'dark' ? darkTheme : lightTheme;
-}
+const highlighting = HighlightStyle.define([
+  { tag: tags.heading, color: 'var(--accent)', fontWeight: '600' },
+  { tag: tags.strong, fontWeight: '700' },
+  { tag: tags.emphasis, fontStyle: 'italic' },
+  { tag: tags.strikethrough, textDecoration: 'line-through' },
+  { tag: [tags.link, tags.url], color: 'var(--syntax-link)' },
+  { tag: [tags.monospace, tags.string], color: 'var(--syntax-code)' },
+  { tag: [tags.quote, tags.comment], color: 'var(--muted)' },
+  { tag: [tags.keyword, tags.labelName, tags.atom, tags.number], color: 'var(--syntax-link)' },
+  { tag: [tags.processingInstruction, tags.contentSeparator, tags.meta], color: 'var(--muted)' },
+]);
 
 function wrapSelection(view: EditorView, marker: string) {
   const { from, to } = view.state.selection.main;
@@ -87,15 +68,10 @@ function wrapSelection(view: EditorView, marker: string) {
   return true;
 }
 
-export default function MarkdownEditor({ value, onChange, theme, onScrollRatio }: MarkdownEditorProps) {
+export default function MarkdownEditor({ documentId, value, onChange, onScrollRatio }: MarkdownEditorProps) {
   const editorHostRef = useRef<HTMLDivElement | null>(null);
   const editorViewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
-  const themeCompartmentRef = useRef<Compartment | null>(null);
-
-  if (themeCompartmentRef.current === null) {
-    themeCompartmentRef.current = new Compartment();
-  }
 
   onChangeRef.current = onChange;
   const onScrollRatioRef = useRef(onScrollRatio);
@@ -105,7 +81,6 @@ export default function MarkdownEditor({ value, onChange, theme, onScrollRatio }
     const host = editorHostRef.current;
     if (host === null) return;
 
-    const themeCompartment = themeCompartmentRef.current!;
     const state = EditorState.create({
       doc: value,
       extensions: [
@@ -119,11 +94,13 @@ export default function MarkdownEditor({ value, onChange, theme, onScrollRatio }
         rectangularSelection(),
         crosshairCursor(),
         highlightActiveLine(),
-        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-        markdown(),
-        EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor', 'aria-multiline': 'true' }),
+        syntaxHighlighting(highlighting),
+        markdown({ base: markdownLanguage }),
+        EditorView.contentAttributes.of({ 'aria-label': t('pane.editor'), 'aria-multiline': 'true', dir: 'auto', spellcheck: 'true', autocapitalize: 'sentences', tabindex: '0' }),
         EditorView.lineWrapping,
-        themeCompartment.of(editorTheme(theme)),
+        // Each line follows its own language, so right-to-left text reads naturally.
+        EditorView.perLineTextDirection.of(true),
+        editorTheme,
         keymap.of([
           { key: 'Mod-b', run: (view) => wrapSelection(view, '**') },
           { key: 'Mod-i', run: (view) => wrapSelection(view, '_') },
@@ -155,9 +132,9 @@ export default function MarkdownEditor({ value, onChange, theme, onScrollRatio }
       editorViewRef.current = null;
       view.destroy();
     };
-    // The view is deliberately created only once; later prop changes dispatch targeted updates below.
+    // Created once per document; later prop changes dispatch targeted updates below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [documentId]);
 
   useEffect(() => {
     const view = editorViewRef.current;
@@ -169,19 +146,5 @@ export default function MarkdownEditor({ value, onChange, theme, onScrollRatio }
     });
   }, [value]);
 
-  useEffect(() => {
-    const view = editorViewRef.current;
-    const themeCompartment = themeCompartmentRef.current;
-    if (view === null || themeCompartment === null) return;
-
-    view.dispatch({ effects: themeCompartment.reconfigure(editorTheme(theme)) });
-  }, [theme]);
-
-  return (
-    <div
-      ref={editorHostRef}
-      className={`markdown-editor markdown-editor--${theme}`}
-      aria-label="Markdown editor"
-    />
-  );
+  return <div ref={editorHostRef} className="markdown-editor" />;
 }

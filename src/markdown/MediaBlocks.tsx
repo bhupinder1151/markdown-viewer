@@ -1,4 +1,7 @@
 import { type ComponentPropsWithoutRef, type CSSProperties, type Dispatch, type PointerEvent as ReactPointerEvent, type PointerEventHandler, type ReactElement, type ReactNode, type SetStateAction, createContext, isValidElement, useContext, useEffect, useId, useRef, useState } from 'react';
+import { formatNumber, t } from '../i18n';
+import { recordError } from '../utils/errorLog';
+import { copyText } from '../utils/clipboard';
 import { clampMediaZoom, DEFAULT_MEDIA_ZOOM, MAX_MEDIA_ZOOM, MEDIA_ZOOM_STEP, MIN_MEDIA_ZOOM } from './mediaZoom';
 
 export type Theme = 'light' | 'dark';
@@ -8,11 +11,25 @@ export interface PreviewSettings {
   onFullscreen?: (target: HTMLElement) => void;
 }
 
+/** Mermaid computes shades itself, so it needs plain colours rather than CSS variables. */
+const DIAGRAM_COLOURS = {
+  light: {
+    useGradient: false, dropShadow: 'none', darkMode: false, background: '#fbfcfa', fontFamily: "'DM Sans Variable', system-ui, sans-serif",
+    primaryColor: '#dcebe4', primaryTextColor: '#1c2925', primaryBorderColor: '#176b58', lineColor: '#55635c', textColor: '#1c2925',
+    secondaryColor: '#f6e6d2', secondaryBorderColor: '#b45f06', tertiaryColor: '#f0f3ed', tertiaryBorderColor: '#7d8b83',
+  },
+  dark: {
+    useGradient: false, dropShadow: 'none', darkMode: true, background: '#1b2421', fontFamily: "'DM Sans Variable', system-ui, sans-serif",
+    primaryColor: '#24433a', primaryTextColor: '#e9f0ea', primaryBorderColor: '#7ad5b1', lineColor: '#a9b7ae', textColor: '#e9f0ea',
+    secondaryColor: '#463722', secondaryBorderColor: '#ffc56e', tertiaryColor: '#25312d', tertiaryBorderColor: '#7f9087',
+  },
+};
+
 export const PreviewContext = createContext<PreviewSettings>({ theme: 'light' });
 
 function languageFromClassName(className?: string) {
   const language = className?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
-  return language?.replace(/[-_]/g, ' ') || 'text';
+  return language?.replace(/[-_]/g, ' ') || t('block.plainText');
 }
 
 function useMediaFullscreen<T extends HTMLElement>(rootRef: { current: T | null }, setZoom: Dispatch<SetStateAction<number>>) {
@@ -107,32 +124,28 @@ function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+    setCopied(await copyText(value));
+    window.setTimeout(() => setCopied(false), 1800);
   };
 
+  return <button className="markdown-preview__block-button" type="button" onClick={() => void copy()}>{t(copied ? 'block.copied' : 'block.copy')}</button>;
+}
+
+type MediaKind = 'image' | 'diagram' | 'code';
+
+function ZoomControls({ kind, zoom, onChange }: { kind: MediaKind; zoom: number; onChange: (zoom: number) => void }) {
   return (
-    <button className="markdown-preview__block-button" type="button" onClick={copy}>
-      {copied ? 'Copied' : 'Copy'}
-    </button>
+    <span className="markdown-preview__zoom-controls" role="group" aria-label={t(`zoom.${kind}.group`)}>
+      <button className="markdown-preview__block-button" type="button" aria-label={t(`zoom.${kind}.out`)} disabled={zoom <= MIN_MEDIA_ZOOM} onClick={() => onChange(clampMediaZoom(zoom - MEDIA_ZOOM_STEP))}>−</button>
+      <output aria-label={t(`zoom.${kind}.level`)}>{formatNumber(zoom / 100, { style: 'percent' })}</output>
+      <button className="markdown-preview__block-button" type="button" aria-label={t(`zoom.${kind}.in`)} disabled={zoom >= MAX_MEDIA_ZOOM} onClick={() => onChange(clampMediaZoom(zoom + MEDIA_ZOOM_STEP))}>+</button>
+      {zoom !== DEFAULT_MEDIA_ZOOM && <button className="markdown-preview__block-button" type="button" aria-label={t(`zoom.${kind}.reset`)} onClick={() => onChange(DEFAULT_MEDIA_ZOOM)}>{t('zoom.reset')}</button>}
+    </span>
   );
 }
 
-function ZoomControls({ label, zoom, onChange }: { label: string; zoom: number; onChange: (zoom: number) => void }) {
-  const title = label[0].toUpperCase() + label.slice(1);
-  return (
-    <span className="markdown-preview__zoom-controls" aria-label={`${title} zoom controls`}>
-      <button className="markdown-preview__block-button" type="button" aria-label={`Zoom out ${label}`} disabled={zoom <= MIN_MEDIA_ZOOM} onClick={() => onChange(clampMediaZoom(zoom - MEDIA_ZOOM_STEP))}>−</button>
-      <output aria-label={`${title} zoom level`}>{zoom}%</output>
-      <button className="markdown-preview__block-button" type="button" aria-label={`Zoom in ${label}`} disabled={zoom >= MAX_MEDIA_ZOOM} onClick={() => onChange(clampMediaZoom(zoom + MEDIA_ZOOM_STEP))}>+</button>
-      <button className="markdown-preview__block-button" type="button" aria-label={`Reset ${label} zoom`} disabled={zoom === DEFAULT_MEDIA_ZOOM} onClick={() => onChange(DEFAULT_MEDIA_ZOOM)}>Reset</button>
-    </span>
-  );
+function ExpandButton({ kind, isOpen, onClick }: { kind: MediaKind; isOpen: boolean; onClick: () => void }) {
+  return <button className="markdown-preview__block-button" type="button" aria-label={t(isOpen ? `expand.${kind}.close` : `expand.${kind}.open`)} onClick={onClick}>{t(isOpen ? 'expand.close' : 'expand.open')}</button>;
 }
 
 /** Images and diagrams start at their own size, or the pane's width if they are larger. */
@@ -154,7 +167,7 @@ export function ImagePreview({ src, alt, title }: { src: string; alt: string; ti
   useEffect(() => setFailed(false), [src]);
 
   if (!src || failed) {
-    return <span className="markdown-preview__image-missing" role="img" aria-label={alt || 'Image'}>{alt ? `Image not available: ${alt}` : 'Image not available'}</span>;
+    return <span className="markdown-preview__image-missing" role="img" aria-label={alt || t('image.untitled')}>{alt ? t('image.missingNamed', { alt }) : t('image.missing')}</span>;
   }
 
   const image = <img {...pan} src={src} alt={alt} title={title} loading="lazy" draggable={false} onLoad={(event) => setNaturalWidth(event.currentTarget.naturalWidth || null)} onError={() => setFailed(true)} />;
@@ -164,8 +177,8 @@ export function ImagePreview({ src, alt, title }: { src: string; alt: string; ti
     <span ref={rootRef} className={`markdown-preview__image-viewer${isSmall ? ' markdown-preview__image-viewer--small' : ''}${mediaFullscreen.expanded ? ' markdown-preview__image-viewer--expanded' : ''}`} style={mediaStyle(zoom, naturalWidth)}>
       {!isSmall && (
         <span className="markdown-preview__image-toolbar">
-          <ZoomControls label="image" zoom={zoom} onChange={setZoom} />
-          <button className="markdown-preview__block-button" type="button" aria-label={mediaFullscreen.active ? 'Close image fullscreen' : 'Expand image fullscreen'} onClick={() => void mediaFullscreen.toggle(onFullscreen)}>{mediaFullscreen.active ? 'Close' : 'Expand'}</button>
+          <ZoomControls kind="image" zoom={zoom} onChange={setZoom} />
+          <ExpandButton kind="image" isOpen={mediaFullscreen.active} onClick={() => void mediaFullscreen.toggle(onFullscreen)} />
         </span>
       )}
       {image}
@@ -177,7 +190,7 @@ function MermaidDiagram({ source }: { source: string }) {
   const { theme, onFullscreen } = useContext(PreviewContext);
   const rootRef = useRef<HTMLElement>(null);
   const svgRef = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; isOffline: boolean } | null>(null);
   const [naturalWidth, setNaturalWidth] = useState<number | null>(null);
   const [zoom, setZoom] = useState(DEFAULT_MEDIA_ZOOM);
   const mediaFullscreen = useMediaFullscreen(rootRef, setZoom);
@@ -190,13 +203,16 @@ function MermaidDiagram({ source }: { source: string }) {
     rootRef.current?.setAttribute('data-pending', 'true');
 
     const renderDiagram = async () => {
+      let isLoaded = false;
       try {
         const { default: mermaid } = await import('mermaid');
+        isLoaded = true;
         if (cancelled) return;
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: theme === 'dark' ? 'dark' : 'default',
+          theme: 'base',
+          themeVariables: DIAGRAM_COLOURS[theme],
           suppressErrorRendering: true,
         });
         const { svg } = await mermaid.render(`markdown-mermaid-${instanceId}`, source);
@@ -209,7 +225,12 @@ function MermaidDiagram({ source }: { source: string }) {
           setError(null);
         }
       } catch (reason) {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : String(reason));
+        if (cancelled) return;
+        const message = reason instanceof Error ? reason.message : String(reason);
+        // Mermaid also loads a file per diagram type, so a failed download can surface after `isLoaded`.
+        const isOffline = !isLoaded || /dynamically imported module|importing a module/i.test(message);
+        if (isOffline) recordError('diagram', reason);
+        setError({ message, isOffline });
       }
       if (!cancelled) rootRef.current?.removeAttribute('data-pending');
     };
@@ -219,18 +240,18 @@ function MermaidDiagram({ source }: { source: string }) {
   }, [instanceId, source, theme]);
 
   return (
-    <section ref={rootRef} className={`markdown-preview__diagram${mediaFullscreen.expanded ? ' markdown-preview__diagram--expanded' : ''}`} aria-label="Mermaid diagram" style={mediaStyle(zoom, naturalWidth)}>
+    <section ref={rootRef} className={`markdown-preview__diagram${mediaFullscreen.expanded ? ' markdown-preview__diagram--expanded' : ''}`} aria-label={t('diagram.label')} style={mediaStyle(zoom, naturalWidth)}>
       <header className="markdown-preview__block-toolbar">
         <span>Mermaid</span>
         <span className="markdown-preview__block-actions">
-          <ZoomControls label="diagram" zoom={zoom} onChange={setZoom} />
-          <button className="markdown-preview__block-button" type="button" aria-label={mediaFullscreen.active ? 'Close diagram fullscreen' : 'Expand diagram fullscreen'} onClick={() => void mediaFullscreen.toggle(onFullscreen)}>{mediaFullscreen.active ? 'Close' : 'Expand'}</button>
+          <ZoomControls kind="diagram" zoom={zoom} onChange={setZoom} />
+          <ExpandButton kind="diagram" isOpen={mediaFullscreen.active} onClick={() => void mediaFullscreen.toggle(onFullscreen)} />
         </span>
       </header>
       {error !== null && (
         <div className="markdown-preview__diagram-error" role="alert">
-          <p>This diagram could not be drawn. Check its source in the editor.</p>
-          <pre>{error}</pre>
+          <p>{t(error.isOffline ? 'diagram.notLoaded' : 'diagram.failed')}</p>
+          {!error.isOffline && <pre dir="ltr">{error.message}</pre>}
         </div>
       )}
       <div ref={svgRef} {...pan} hidden={error !== null} className={`markdown-preview__diagram-svg ${pan.className}`} />
@@ -250,19 +271,12 @@ function CodeBlock({ className, value, content }: { className?: string; value: s
       <header className="markdown-preview__block-toolbar">
         <span>{language}</span>
         <span className="markdown-preview__block-actions">
-          <ZoomControls label="code block" zoom={zoom} onChange={setZoom} />
+          <ZoomControls kind="code" zoom={zoom} onChange={setZoom} />
           <CopyButton value={value} />
-          <button
-            className="markdown-preview__block-button"
-            type="button"
-            aria-label={mediaFullscreen.active ? 'Close code fullscreen' : `Expand ${language} code fullscreen`}
-            onClick={() => void mediaFullscreen.toggle(onFullscreen)}
-          >
-            {mediaFullscreen.active ? 'Close' : 'Expand'}
-          </button>
+          <ExpandButton kind="code" isOpen={mediaFullscreen.active} onClick={() => void mediaFullscreen.toggle(onFullscreen)} />
         </span>
       </header>
-      <pre dir="ltr" tabIndex={0} aria-label={`${language} code`}><code className={className}>{content}</code></pre>
+      <pre dir="ltr" tabIndex={0} aria-label={t('block.codeLabel', { language })}><code className={className}>{content}</code></pre>
     </section>
   );
 }

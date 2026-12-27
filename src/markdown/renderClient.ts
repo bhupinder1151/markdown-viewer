@@ -1,3 +1,4 @@
+import { recordError } from '../utils/errorLog'
 import type { RenderedMarkdown } from './pipeline'
 
 type Reply = { result: RenderedMarkdown } | { error: string }
@@ -35,7 +36,9 @@ function getWorker() {
       else job.reject(new Error(data.error))
     })
     // The worker could not load or crashed: finish its jobs on this thread from now on.
-    worker.onerror = () => {
+    worker.onerror = (event) => {
+      event.preventDefault()
+      recordError('worker', event.message || 'The render worker could not start')
       const jobs = active ? [active, ...queued] : queued
       active = null
       queued = []

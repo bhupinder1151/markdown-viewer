@@ -1,0 +1,71 @@
+/* Shared design tokens. Text pairs meet WCAG AA (4.5:1); --control-border and --focus meet 3:1. */
+:root {
+  color-scheme: light;
+  --page: #e8ece6;
+  --surface: #fbfcfa;
+  --surface-soft: #f0f3ed;
+  --border: #d5dcd3;
+  --control-border: #7d8b83;
+  --text: #1c2925;
+  --muted: #55635c;
+  --accent: #176b58;
+  --accent-strong: #0f4f40;
+  --accent-soft: #dcebe4;
+  --on-accent: #ffffff;
+  --focus: #b45f06;
+  --danger: #a3341f;
+  --editor-active: #f0f3ed;
+  --editor-selection: #c9e2d7;
+  --syntax-link: #28598c;
+  --syntax-code: #8a4b12;
+  --shadow: 0 12px 36px rgb(24 45 35 / .1);
+
+  --code-background: #1f2622;
+  --code-border: #3a453f;
+  --code-text: #edf2ec;
+  --code-muted: #aab7ae;
+
+  --font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-display: 'Newsreader Variable', Georgia, 'Noto Serif', serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: .75rem;
+  --text-sm: .8125rem;
+  --text-md: .9375rem;
+  --text-lg: 1.0625rem;
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #121816;
+  --surface: #1b2421;
+  --surface-soft: #25312d;
+  --border: #34423c;
+  --control-border: #7f9087;
+  --text: #e9f0ea;
+  --muted: #a9b7ae;
+  --accent: #7ad5b1;
+  --accent-strong: #a4e5c9;
+  --accent-soft: #24433a;
+  --on-accent: #0c2a21;
+  --focus: #ffc56e;
+  --danger: #ffab9c;
+  --editor-active: #222d29;
+  --editor-selection: #35594c;
+  --syntax-link: #9ac7f0;
+  --syntax-code: #efbf8c;
+  --shadow: 0 12px 36px rgb(0 0 0 / .32);
+
+  --code-background: #141a18;
+}

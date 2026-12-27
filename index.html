@@ -2,14 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f7f5" />
-    <meta name="description" content="A private, live Markdown workspace with rich previews." />
+    <!--security-policy-->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Markdown Workspace: free online Markdown editor with live preview</title>
+    <meta name="description" content="Write Markdown and see it rendered as you type, with diagrams, maths and highlighted code. Free, private and works offline. No account needed." />
+    <link rel="canonical" href="__SITE_URL__" />
+    <meta name="theme-color" content="#e8ece6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121816" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Paper — Markdown workspace</title>
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Markdown Workspace" />
+    <meta property="og:title" content="Markdown Workspace" />
+    <meta property="og:description" content="Write Markdown and see it rendered as you type. Free, private and works offline." />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:image" content="__SITE_URL__social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Markdown Workspace: write on one side, see the page on the other" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Markdown Workspace","url":"__SITE_URL__","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+    </script>
+    <script src="/theme.js"></script>
+    <style>
+      html { background: #e8ece6; color: #1c2925; }
+      html[data-theme='dark'] { background: #121816; color: #e9f0ea; }
+      .boot { display: grid; font: 1rem/1.6 system-ui, sans-serif; min-height: 100vh; padding: 1.5rem; place-items: center; text-align: center; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><p class="boot">Opening your workspace…</p></div>
+    <noscript><p class="boot">Markdown Workspace runs entirely in your browser, so it needs JavaScript. Please turn it on and reload.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
