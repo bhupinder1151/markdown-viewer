@@ -1,18 +1,41 @@
-# Paper — Markdown workspace
+# Markdown Workspace
 
-A private, browser-based Markdown editor with a live rich preview. Your draft is saved in this browser; there is no account or server storage.
+A free, private Markdown editor with a live preview. It runs entirely in the browser: there are no accounts, no server storage and no analytics.
 
-## Run locally
+**Use it:** <https://bhupinder1151.github.io/markdown-viewer/>
+
+## Run it locally
+
+You need Node.js 22 or later.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`, then serve it locally with `npm run preview`.
+| Command | What it does |
+| :-- | :-- |
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs the test suite once |
+| `npm run build` | Type-checks and builds into `dist/` |
+| `npm run preview` | Serves the built site. Offline support and the security policy only apply here |
 
-## Supported content
+## What it renders
 
-Paper renders CommonMark and GitHub Flavored Markdown, including tables, task lists, strikethrough, links, and fenced code blocks with syntax highlighting. It also supports Mermaid diagrams and KaTeX math (`$...$` inline and `$$...$$` display). Code blocks have copy controls; code and diagrams can be expanded, and the complete preview can enter fullscreen. The toolbar can open a `.md` file, copy the Markdown source, export a standalone HTML snapshot, or save the preview as a PDF through the browser's print dialog. **Sync scroll** makes the preview follow the editor, and double-clicking the divider restores an even split.
+CommonMark and GitHub Flavored Markdown (tables, task lists, footnotes, strikethrough), highlighted code, Mermaid diagrams, and KaTeX maths with `$...$` and `$$...$$`. Prices such as "$5 and $10" stay as text. YAML and TOML front matter is hidden.
 
-Raw HTML is intentionally not rendered. The preview runs locally in the browser, and the app does not upload the Markdown source. Images referenced by URL are loaded from those URLs by the browser.
+Raw HTML is shown as text, never rendered. All output is sanitised, and links may only use `http`, `https`, `mailto` and `tel`.
+
+## Publish it
+
+Every push to `master` runs the tests, then deploys to GitHub Pages through `.github/workflows/deploy.yml`.
+
+To use your own domain, build with `SITE_URL=https://your-domain.example/ npm run build` and serve `dist/`. `SITE_URL` sets the canonical address, link previews and sitemap. If your host lets you set response headers, also send `Content-Security-Policy: frame-ancestors 'none'` and `X-Content-Type-Options: nosniff`, which a page cannot set for itself.
+
+## Add a language
+
+Copy `src/i18n/en.ts`, translate the values, and register the file in `src/i18n/index.ts`. Right-to-left languages switch the layout automatically. The privacy and terms pages and the starter document are separate and in English.
+
+## When something goes wrong
+
+Errors are kept on the reader's own device and never sent. If there are any, Help shows **Copy error details**, which they can paste into an [issue](https://github.com/bhupinder1151/markdown-viewer/issues).
