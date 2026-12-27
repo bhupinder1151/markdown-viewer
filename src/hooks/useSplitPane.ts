@@ -16,6 +16,8 @@ export function useSplitPane() {
   const [ratio, setRatio] = useState(readStoredRatio)
   const [isDragging, setIsDragging] = useState(false)
   const workspaceRef = useRef<HTMLElement>(null)
+  // Pointer events can arrive faster than React re-renders, so handlers read this, not the state.
+  const dragging = useRef(false)
 
   const getWidth = useCallback(() => {
     const measured = workspaceRef.current?.clientWidth ?? 0
@@ -46,15 +48,12 @@ export function useSplitPane() {
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     event.preventDefault()
     event.currentTarget.setPointerCapture?.(event.pointerId)
+    dragging.current = true
     setIsDragging(true)
     setFromPointer(event.clientX)
   }
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (isDragging) setFromPointer(event.clientX) }
-  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return
-    setIsDragging(false)
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
-  }
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (dragging.current) setFromPointer(event.clientX) }
+  const stopDragging = () => { dragging.current = false; setIsDragging(false) }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const width = getWidth()
@@ -81,8 +80,8 @@ export function useSplitPane() {
     onKeyDown,
     onPointerDown,
     onPointerMove,
-    onPointerUp,
-    onPointerCancel: () => setIsDragging(false),
+    onPointerUp: stopDragging,
+    onPointerCancel: stopDragging,
     onDoubleClick: () => setRatio(0.5),
   }
   const column = (share: number) => `minmax(${MIN_PANE_WIDTH}px, calc(${share * 100}% - ${SPLITTER_WIDTH * share}px))`
