@@ -1,8 +1,15 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import MarkdownPreview from './MarkdownPreview';
+import MarkdownPreview, { type MarkdownPreviewProps } from './MarkdownPreview';
 
 vi.mock('mermaid', () => ({ default: { initialize: () => undefined, render: async () => ({ svg: '<svg style="max-width: 300px"></svg>' }) } }));
+
+/** Renders the preview and waits until it shows the document. */
+async function show(props: MarkdownPreviewProps) {
+  const view = render(<MarkdownPreview {...props} />);
+  await waitFor(() => expect(view.container.querySelector('article')).toHaveAttribute('data-ready', 'true'));
+  return view;
+}
 
 const originalRequestFullscreen = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'requestFullscreen');
 const originalExitFullscreen = Object.getOwnPropertyDescriptor(document, 'exitFullscreen');
@@ -16,13 +23,8 @@ afterEach(() => {
 });
 
 describe('preview media zoom', () => {
-  it('zooms images and code independently and resets only the selected item', () => {
-    render(
-      <MarkdownPreview
-        markdown={'![Sample image](/sample.svg)\n\n```ts\nconst answer = 42\n```'}
-        theme="light"
-      />,
-    );
+  it('zooms images and code independently and resets only the selected item', async () => {
+    await show({ markdown: '![Sample image](/sample.svg)\n\n```ts\nconst answer = 42\n```', theme: 'light' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in image' }));
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in code block' }));
@@ -34,8 +36,8 @@ describe('preview media zoom', () => {
     expect(screen.getByLabelText('Code block zoom level')).toHaveTextContent('100%');
   });
 
-  it('stops media zoom at 200 percent', () => {
-    render(<MarkdownPreview markdown={'![Sample image](/sample.svg)'} theme="light" />);
+  it('stops media zoom at 200 percent', async () => {
+    await show({ markdown: '![Sample image](/sample.svg)', theme: 'light' });
     const zoomIn = screen.getByRole('button', { name: 'Zoom in image' });
 
     for (let click = 0; click < 6; click += 1) fireEvent.click(zoomIn);
@@ -44,8 +46,8 @@ describe('preview media zoom', () => {
     expect(zoomIn).toBeDisabled();
   });
 
-  it('stops media zoom at 50 percent', () => {
-    render(<MarkdownPreview markdown={'![Sample image](/sample.svg)'} theme="light" />);
+  it('stops media zoom at 50 percent', async () => {
+    await show({ markdown: '![Sample image](/sample.svg)', theme: 'light' });
     const zoomOut = screen.getByRole('button', { name: 'Zoom out image' });
 
     for (let click = 0; click < 6; click += 1) fireEvent.click(zoomOut);
@@ -54,8 +56,8 @@ describe('preview media zoom', () => {
     expect(zoomOut).toBeDisabled();
   });
 
-  it('lets a zoomed image be panned with a pointer drag', () => {
-    render(<MarkdownPreview markdown={'![Sample image](/sample.svg)'} theme="light" />);
+  it('lets a zoomed image be panned with a pointer drag', async () => {
+    await show({ markdown: '![Sample image](/sample.svg)', theme: 'light' });
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in image' }));
     fireEvent.click(screen.getByRole('button', { name: 'Expand image fullscreen' }));
     const image = screen.getByRole('img', { name: 'Sample image' });
@@ -70,7 +72,7 @@ describe('preview media zoom', () => {
   });
 
   it('lets a zoomed Mermaid diagram be panned with a pointer drag', async () => {
-    render(<MarkdownPreview markdown={'```mermaid\nflowchart LR\n A --> B\n```'} theme="light" />);
+    await show({ markdown: '```mermaid\nflowchart LR\n A --> B\n```', theme: 'light' });
     fireEvent.click(await screen.findByRole('button', { name: 'Zoom in diagram' }));
     fireEvent.click(screen.getByRole('button', { name: 'Expand diagram fullscreen' }));
     await screen.findByRole('button', { name: 'Close diagram fullscreen' });
@@ -105,7 +107,7 @@ describe('preview media zoom', () => {
       }),
     });
 
-    render(<MarkdownPreview markdown={'![Sample image](/sample.svg)'} theme="light" />);
+    await show({ markdown: '![Sample image](/sample.svg)', theme: 'light' });
     fireEvent.click(screen.getByRole('button', { name: 'Expand image fullscreen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in image' }));
 
@@ -124,7 +126,7 @@ describe('preview media zoom', () => {
       value: vi.fn(async () => { throw new Error('fullscreen unavailable'); }),
     });
 
-    render(<MarkdownPreview markdown={'![Sample image](/sample.svg)'} theme="light" />);
+    await show({ markdown: '![Sample image](/sample.svg)', theme: 'light' });
     fireEvent.click(screen.getByRole('button', { name: 'Expand image fullscreen' }));
 
     expect(await screen.findByRole('button', { name: 'Close image fullscreen' })).toBeInTheDocument();
@@ -137,7 +139,7 @@ describe('preview media zoom', () => {
   });
 
   it('provides independent zoom controls for Mermaid diagrams', async () => {
-    render(<MarkdownPreview markdown={'```mermaid\nflowchart LR\n A --> B\n```'} theme="light" />);
+    await show({ markdown: '```mermaid\nflowchart LR\n A --> B\n```', theme: 'light' });
     const zoomIn = await screen.findByRole('button', { name: 'Zoom in diagram' });
 
     fireEvent.click(zoomIn);
@@ -146,13 +148,13 @@ describe('preview media zoom', () => {
   });
 
   it('removes Mermaid’s initial width cap so zoom can enlarge the diagram', async () => {
-    render(<MarkdownPreview markdown={'```mermaid\nflowchart LR\n A --> B\n```'} theme="light" />);
+    await show({ markdown: '```mermaid\nflowchart LR\n A --> B\n```', theme: 'light' });
 
     await waitFor(() => expect(document.querySelector('.markdown-preview__diagram-svg svg')?.getAttribute('style')).toBe(''));
   });
 
   it('keeps expanded diagrams vertically scrollable instead of capping them to the viewport', async () => {
-    render(<MarkdownPreview markdown={'```mermaid\nflowchart TB\n A --> B\n B --> C\n```'} theme="light" />);
+    await show({ markdown: '```mermaid\nflowchart TB\n A --> B\n B --> C\n```', theme: 'light' });
     fireEvent.click(await screen.findByRole('button', { name: 'Zoom in diagram' }));
     fireEvent.click(screen.getByRole('button', { name: 'Expand diagram fullscreen' }));
     const viewport = document.querySelector('.markdown-preview__diagram-svg')!;
@@ -164,16 +166,57 @@ describe('preview media zoom', () => {
   });
 });
 
+describe('document content', () => {
+  const text = async (markdown: string) => (await show({ markdown, theme: 'light' })).container.querySelector('article')!;
+
+  it('reads prices as text and formulas as maths', async () => {
+    const article = await text('Costs $5 and $10, but $a+b$ is maths.');
+    expect(article.querySelectorAll('.katex')).toHaveLength(1);
+    expect(article).toHaveTextContent('Costs $5 and $10, but');
+  });
+
+  it('shows raw HTML as text instead of rendering or losing it', async () => {
+    const article = await text('<img src=x onerror=alert(1)>\n\nA <b>bold</b> word<br>next\n\n<!-- note -->');
+    expect(article.querySelector('img, b')).toBeNull();
+    expect(article).toHaveTextContent('<img src=x onerror=alert(1)>');
+    expect(article).toHaveTextContent('<b>bold</b>');
+    expect(article).not.toHaveTextContent('note');
+    expect(article.querySelector('br')).not.toBeNull();
+  });
+
+  it('hides front matter', async () => {
+    const article = await text('---\ntitle: Secret\n---\n\n# Shown');
+    expect(article).toHaveTextContent(/^Shown$/);
+  });
+
+  it('links to headings, including repeated and non-Latin ones', async () => {
+    const article = await text('# Intro\n\n# Intro\n\n## مرحبا بك\n\n[one](#intro) [two](#intro-1) [three](#مرحبا-بك)');
+    for (const link of article.querySelectorAll('a')) expect(document.getElementById(decodeURIComponent(link.getAttribute('href')!.slice(1)))).not.toBeNull();
+  });
+
+  it('gives task checkboxes a name', async () => {
+    await text('- [x] a\n- [ ] b');
+    expect(screen.getByRole('checkbox', { name: 'Completed task' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Task to do' })).not.toBeChecked();
+  });
+
+  it('says so when an image cannot be loaded', async () => {
+    await text('![Team photo](missing.png)');
+    fireEvent.error(screen.getByRole('img', { name: 'Team photo' }));
+    expect(screen.getByText('Image not available: Team photo')).toBeInTheDocument();
+  });
+});
+
 describe('links inside a document', () => {
-  it('connects footnote references and back links', () => {
-    const { container } = render(<MarkdownPreview markdown={'Text[^1]\n\n[^1]: Note'} theme="light" />);
+  it('connects footnote references and back links', async () => {
+    const { container } = await show({ markdown: 'Text[^1]\n\n[^1]: Note', theme: 'light' });
     const links = [...container.querySelectorAll('a[href^="#"]')];
     expect(links).toHaveLength(2);
     for (const link of links) expect(container.querySelector(link.getAttribute('href')!)).not.toBeNull();
   });
 
-  it('keeps relative addresses and drops unsafe schemes', () => {
-    const { container } = render(<MarkdownPreview markdown={'![x](sample.svg) [a](docs/a.md) [b](javascript:alert(1)) [c](data:text/html,x)'} theme="light" />);
+  it('keeps relative addresses and drops unsafe schemes', async () => {
+    const { container } = await show({ markdown: '![x](sample.svg) [a](docs/a.md) [b](javascript:alert(1)) [c](data:text/html,x)', theme: 'light' });
     expect(container.querySelector('img')).toHaveAttribute('src', 'sample.svg');
     expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['docs/a.md', null, null]);
   });

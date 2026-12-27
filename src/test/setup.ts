@@ -19,4 +19,8 @@ if (!window.PointerEvent) {
   Object.defineProperty(window, 'PointerEvent', { configurable: true, value: PointerEventPolyfill });
 }
 
+// CodeMirror measures text, which jsdom does not lay out.
+Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect ??= () => new DOMRect();
+
 afterEach(() => cleanup());
