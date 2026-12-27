@@ -9,8 +9,10 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
 img, svg { height: auto; max-width: 100%; }
 table { border-collapse: collapse; margin: 1.3em 0; }
 .markdown-preview__table { overflow: auto; }
-th, td { border: 1px solid #d5dcd3; padding: 8px 12px; text-align: start; }
+th, td { border: 1px solid #d5dcd3; overflow-wrap: break-word; padding: 8px 12px; text-align: start; }
 th { background: #f0f3ed; }
+@media screen and (max-width: 780px) { body { padding: 24px 16px; } table { width: max-content; } th, td { max-width: 16rem; } }
+@media print { th, td { overflow-wrap: anywhere; } }
 blockquote { border-inline-start: 3px solid #176b58; color: #55635c; margin-inline: 0; padding-inline-start: 16px; }
 hr { border: 0; border-top: 1px solid #d5dcd3; }
 .contains-task-list { list-style: none; padding-inline-start: 0; }

@@ -21,9 +21,9 @@
 .markdown-preview blockquote { border-inline-start: 3px solid var(--accent); color: var(--muted); margin: 1.4rem 0; padding: .1rem 0; padding-inline-start: 1.1rem; }
 .markdown-preview blockquote > :last-child { margin-bottom: 0; }
 .markdown-preview hr { border: 0; border-top: 1px solid var(--border); margin: 2.2rem 0; }
-.markdown-preview__table { margin: 1.3rem 0; overflow-x: auto; }
+.markdown-preview__table { margin: 1.3rem 0; overflow-x: auto; overscroll-behavior-inline: contain; }
 .markdown-preview table { border-collapse: collapse; font-size: .95em; }
-.markdown-preview :is(th, td) { border: 1px solid var(--border); padding: .5rem .75rem; text-align: start; }
+.markdown-preview :is(th, td) { border: 1px solid var(--border); overflow-wrap: break-word; padding: .5rem .75rem; text-align: start; }
 .markdown-preview :is(th, td)[align='center'] { text-align: center; }
 .markdown-preview :is(th, td)[align='right'] { text-align: right; }
 .markdown-preview th { background: var(--surface-soft); font-weight: 650; }
@@ -39,42 +39,60 @@
 /* Blocks with controls: code, diagrams and images */
 .markdown-preview__code-block, .markdown-preview__diagram { background: var(--code-background); border: 1px solid var(--code-border); border-radius: var(--radius-md); color: var(--code-text); margin: 1.3rem 0; overflow: hidden; }
 .markdown-preview__diagram { background: var(--surface); border-color: var(--border); color: var(--text); }
-.markdown-preview__block-toolbar { align-items: center; border-bottom: 1px solid var(--code-border); color: var(--code-muted); display: flex; flex: none; flex-wrap: wrap; font: 500 var(--text-xs)/1 var(--font-mono); gap: .35rem; justify-content: space-between; padding: .4rem .5rem; padding-inline-start: .85rem; }
+.markdown-preview__block-toolbar { align-items: center; border-bottom: 1px solid var(--code-border); color: var(--code-muted); display: flex; flex: none; font: 500 var(--text-xs)/1 var(--font-mono); gap: .35rem; justify-content: space-between; padding: .4rem .5rem; padding-inline-start: .85rem; }
 .markdown-preview__diagram .markdown-preview__block-toolbar { background: var(--surface-soft); border-color: var(--border); color: var(--muted); }
-.markdown-preview__block-actions, .markdown-preview__zoom-controls { align-items: center; display: inline-flex; flex-wrap: wrap; gap: .25rem; }
-.markdown-preview__zoom-controls output { min-width: 3.5em; text-align: center; }
-.markdown-preview__block-button { background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); color: inherit; cursor: pointer; font: inherit; min-height: 28px; min-width: 28px; padding: 0 .5rem; }
+.markdown-preview__block-name { min-width: 0; overflow: hidden; padding-block: .25em; text-overflow: ellipsis; white-space: nowrap; }
+.markdown-preview__block-actions, .markdown-preview__zoom-controls { align-items: center; display: inline-flex; flex: none; gap: .25rem; position: relative; }
+.markdown-preview__block-button { background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); color: inherit; cursor: pointer; font: inherit; min-height: 28px; min-width: 28px; padding: 0 .5rem; touch-action: manipulation; white-space: nowrap; }
 .markdown-preview__block-button:hover:not(:disabled) { border-color: currentColor; }
 .markdown-preview__block-button:disabled { cursor: default; opacity: .5; }
+.markdown-preview__block-button.markdown-preview__zoom-level { min-width: 4.4em; opacity: 1; padding-inline: 0; text-align: center; }
 .markdown-preview__code-block .markdown-preview__block-button:focus-visible, .markdown-preview__code-block pre:focus-visible { outline-color: #ffc56e; }
-.markdown-preview__code-block pre { margin: 0; overflow: auto; padding: 1rem; }
+.markdown-preview__code-block pre { margin: 0; overflow: auto; overscroll-behavior-inline: contain; padding: 1rem; }
 .markdown-preview__code-block pre:focus-visible, .markdown-preview__table:focus-visible { outline-offset: -3px; }
 .markdown-preview__code-block pre code { background: transparent; color: inherit; display: block; font-size: calc(.875rem * var(--code-zoom, 1)); line-height: 1.65; padding: 0; white-space: pre; }
-.markdown-preview__diagram-svg { overflow: auto; padding: 1rem; text-align: center; }
+.markdown-preview__diagram-svg { overflow: auto; overscroll-behavior-inline: contain; padding: 1rem; text-align: center; }
 .markdown-preview__diagram-svg svg { height: auto; max-width: none !important; width: calc(min(100%, var(--media-width, 100%)) * var(--media-zoom, 1)); }
 .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: min(65vh, 560px); }
 .markdown-preview__diagram-error { color: var(--danger); padding: 1rem; }
 .markdown-preview__diagram-error p { margin: 0; }
 .markdown-preview__diagram-error pre { font: .8rem/1.5 var(--font-mono); margin: .75rem 0 0; overflow-x: auto; }
-.markdown-preview__image-viewer { display: block; margin: 1.2rem 0; max-width: 100%; overflow: auto; width: 100%; }
+.markdown-preview__image-viewer { display: block; margin: 1.2rem 0; max-width: 100%; width: 100%; }
+/* Only the picture scrolls, so the controls stay where they are at any zoom. */
+.markdown-preview__image-scroll { display: block; overflow: auto; overscroll-behavior-inline: contain; }
 .markdown-preview__image-toolbar { align-items: center; color: var(--muted); display: flex; font: 500 var(--text-xs)/1 var(--font-mono); gap: .25rem; justify-content: flex-end; margin-bottom: .25rem; }
 .markdown-preview__image-viewer img { display: block; height: auto; margin: 0; max-width: none; width: calc(min(100%, var(--media-width, 100%)) * var(--media-zoom, 1)); }
 .markdown-preview__image-viewer--small, .markdown-preview__plain-image { display: inline-block; margin: 0; max-width: 100%; vertical-align: middle; width: auto; }
 .markdown-preview__image-viewer--small img { max-width: 100%; width: auto; }
-.markdown-preview__pan-enabled { cursor: grab; touch-action: none; user-select: none; }
+.markdown-preview__pan-enabled { cursor: grab; user-select: none; }
 .markdown-preview__pan-active { cursor: grabbing; }
 
 /* Fullscreen, and the in-page version used where fullscreen is not allowed */
 :is(.markdown-preview__code-block, .markdown-preview__diagram):fullscreen, .markdown-preview__code-block--expanded, .markdown-preview__diagram--expanded { border: 0; border-radius: 0; display: flex; flex-direction: column; height: 100%; inset: 0; margin: 0; max-height: none; max-width: none; overflow: auto; position: fixed; width: 100%; z-index: 1000; }
 :is(.markdown-preview__code-block:fullscreen, .markdown-preview__code-block--expanded) pre { flex: 1; min-height: 0; }
-:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg { display: grid; flex: 1; max-height: none; min-height: 0; overflow: auto; place-items: center; }
-:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg svg { max-height: none; width: calc(100% * var(--media-zoom, 1)); }
-:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: none; place-items: start; text-align: start; }
-.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded { align-items: center; background: var(--surface); display: flex; flex-direction: column; height: 100%; inset: 0; margin: 0; overflow: auto; padding: 0 1rem 1rem; position: fixed; width: 100%; z-index: 1000; }
-:is(.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded) .markdown-preview__image-toolbar { align-self: stretch; background: var(--surface); flex: none; inset-inline: 0; padding-block: .5rem; position: sticky; top: 0; z-index: 1; }
-:is(.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded) img { flex: none; }
+:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg { display: flex; flex: 1; max-height: none; min-height: 0; overflow: auto; }
+:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg svg { flex: none; margin: auto; max-height: none; width: calc(100% * var(--media-zoom, 1)); }
+:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: none; }
+.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded { background: var(--surface); display: flex; flex-direction: column; height: 100%; inset: 0; margin: 0; overflow: hidden; padding: 0 1rem 1rem; position: fixed; width: 100%; z-index: 1000; }
+:is(.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded) .markdown-preview__image-toolbar { flex: none; padding-block: .5rem; }
+/* Automatic margins centre small content without hiding the start of content that overflows. */
+:is(.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded) .markdown-preview__image-scroll { display: flex; flex: 1; min-height: 0; }
+:is(.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded) img { flex: none; margin: auto; }
 
-
+/* Where space is short, tables keep readable columns and scroll sideways instead of squeezing the text. */
+@media screen and (max-width: 1080px) {
+  .markdown-preview table { width: max-content; }
+  .markdown-preview :is(th, td) { max-width: 16rem; }
+  /* Wide diagrams scroll too, rather than shrinking until their labels cannot be read. */
+  .markdown-preview .markdown-preview__diagram-svg svg { width: calc(max(min(100%, var(--media-width, 100%)), var(--media-width, 100%) * .6) * var(--media-zoom, 1)); }
+  :is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg svg { width: calc(max(100%, var(--media-width, 100%) * .6) * var(--media-zoom, 1)); }
+}
+@media (max-width: 360px) {
+  .markdown-preview__block-toolbar { padding-inline: .6rem .15rem; }
+  .markdown-preview__block-actions, .markdown-preview__zoom-controls { gap: 0; }
+  .markdown-preview__block-button { padding-inline: .3rem; }
+  .markdown-preview__block-button.markdown-preview__zoom-level { min-width: 3.2em; }
+}
 @media (max-width: 640px) {
   .markdown-preview { font-size: 1rem; }
   .markdown-preview h1 { font-size: 1.95rem; }
@@ -89,7 +107,8 @@
   .markdown-preview__code-block pre { overflow: visible; }
   .markdown-preview__code-block pre code { font-size: 9pt; white-space: pre-wrap; }
   .markdown-preview [class*='hljs-'] { color: inherit; }
-  .markdown-preview__table, .markdown-preview__diagram-svg, .markdown-preview__diagram-svg.markdown-preview__pan-enabled, .markdown-preview__image-viewer { max-height: none; overflow: visible; }
+  .markdown-preview__table, .markdown-preview__diagram-svg, .markdown-preview__diagram-svg.markdown-preview__pan-enabled, .markdown-preview__image-scroll { max-height: none; overflow: visible; }
+  .markdown-preview :is(th, td) { overflow-wrap: anywhere; }
   .markdown-preview__image-viewer img, .markdown-preview__diagram-svg svg { max-width: 100% !important; width: min(100%, var(--media-width, 100%)); }
   .markdown-preview__diagram-svg svg { max-height: 230mm; }
   .markdown-preview :is(h1, h2, h3, h4) { break-after: avoid; }

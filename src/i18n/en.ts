@@ -159,7 +159,6 @@ export const en = {
   'zoom.code.reset': 'Reset code block zoom',
   'expand.code.open': 'Expand code block fullscreen',
   'expand.code.close': 'Close code block fullscreen',
-  'zoom.reset': 'Reset',
   'expand.open': 'Expand',
   'expand.close': 'Close',
 
