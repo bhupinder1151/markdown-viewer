@@ -105,6 +105,21 @@ describe('files, printing and scrolling', () => {
     expect(screen.getByLabelText('Rendered Markdown preview')).toHaveClass('markdown-preview--dark');
   });
 
+  it('warns when the browser refuses to store the draft', async () => {
+    localStorage.setItem('markdown-viewer:draft', '');
+    render(<App />);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    chooseFile('# From disk');
+    fireEvent.click(document.body);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/not saved/i));
+  });
+
+  it('follows changes saved by another tab', async () => {
+    render(<App />);
+    fireEvent(window, new StorageEvent('storage', { key: 'markdown-viewer:draft', newValue: '# Other tab' }));
+    expect(await screen.findByRole('heading', { name: 'Other tab' })).toBeInTheDocument();
+  });
+
   it('remembers the sync scroll setting', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('checkbox', { name: /sync scroll/i }));
