@@ -21,7 +21,7 @@ const DIAGRAM_COLOURS = {
   dark: {
     useGradient: false, dropShadow: 'none', darkMode: true, background: '#1b2421', fontFamily: "'DM Sans Variable', system-ui, sans-serif",
     primaryColor: '#24433a', primaryTextColor: '#e9f0ea', primaryBorderColor: '#7ad5b1', lineColor: '#a9b7ae', textColor: '#e9f0ea',
-    secondaryColor: '#463722', secondaryBorderColor: '#ffc56e', tertiaryColor: '#25312d', tertiaryBorderColor: '#7f9087',
+    edgeLabelBackground: '#25312d', secondaryColor: '#463722', secondaryBorderColor: '#ffc56e', tertiaryColor: '#25312d', tertiaryBorderColor: '#7f9087',
   },
 };
 
@@ -222,6 +222,7 @@ function MermaidDiagram({ source }: { source: string }) {
   const mediaFullscreen = useMediaFullscreen(rootRef, setZoom);
   const pan = useMediaPan(svgRef, zoom);
   const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const drawingCount = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -246,7 +247,9 @@ function MermaidDiagram({ source }: { source: string }) {
           state: { wrappingWidth: STEP_TEXT_WIDTH },
         });
         measuringArea = createMeasuringArea();
-        const { svg } = await mermaid.render(`markdown-mermaid-${instanceId}`, source, measuringArea);
+        // Mermaid finds its work by id, so a new drawing must not share one with the drawing still on screen.
+        drawingCount.current += 1;
+        const { svg } = await mermaid.render(`markdown-mermaid-${instanceId}-${drawingCount.current}`, source, measuringArea);
         if (!cancelled && svgRef.current) {
           svgRef.current.innerHTML = svg;
           // Mermaid caps the SVG at its initial render width; removing it lets the zoom CSS scale naturally.

@@ -2,12 +2,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MarkdownPreview, { type MarkdownPreviewProps } from './MarkdownPreview';
 
-const measuredIn = vi.hoisted(() => [] as { classes: string; attached: boolean }[]);
+const measuredIn = vi.hoisted(() => [] as { id: string; classes: string; attached: boolean }[]);
 vi.mock('mermaid', () => ({
   default: {
     initialize: () => undefined,
-    render: async (_id: string, _source: string, area?: HTMLElement) => {
-      measuredIn.push({ classes: area?.className ?? '', attached: area?.parentElement === document.body });
+    render: async (id: string, _source: string, area?: HTMLElement) => {
+      measuredIn.push({ id, classes: area?.className ?? '', attached: area?.parentElement === document.body });
       return { svg: '<svg style="max-width: 300px"></svg>' };
     },
   },
@@ -189,6 +189,16 @@ describe('preview media zoom', () => {
     expect(measuredIn[0].classes).toContain('markdown-preview__diagram-text');
     expect(document.querySelector('.markdown-preview__diagram-svg')).toHaveClass('markdown-preview__diagram-text');
     await waitFor(() => expect(document.querySelector('.markdown-preview__diagram-measure')).toBeNull());
+  });
+
+  it('redraws a diagram under a new id when the theme changes', async () => {
+    const markdown = '```mermaid\nflowchart LR\n A --> B\n```';
+    measuredIn.length = 0;
+    const view = await show({ markdown, theme: 'light' });
+    await waitFor(() => expect(measuredIn).toHaveLength(1));
+    view.rerender(<MarkdownPreview markdown={markdown} theme="dark" />);
+    await waitFor(() => expect(measuredIn).toHaveLength(2));
+    expect(measuredIn[1].id).not.toBe(measuredIn[0].id);
   });
 
   it('removes Mermaid’s initial width cap so zoom can enlarge the diagram', async () => {
