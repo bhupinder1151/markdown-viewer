@@ -12,10 +12,12 @@ table { border-collapse: collapse; margin: 1.3em 0; }
 .markdown-preview__table { overflow: auto; }
 th, td { border: 1px solid #d5dcd3; overflow-wrap: break-word; padding: 8px 12px; text-align: start; }
 th { background: #f0f3ed; }
-@media screen and (max-width: 780px) { body { padding: 24px 16px; } table { width: max-content; } th, td { max-width: 16rem; } }
+@media screen and (max-width: 780px) { body { padding: 24px 16px; } table { width: max-content; } th, td { max-width: 19rem; } }
 @media print { th, td { overflow-wrap: anywhere; } }
 blockquote { border-inline-start: 3px solid #176b58; color: #55635c; margin-inline: 0; padding-inline-start: 16px; }
 hr { border: 0; border-top: 1px solid #d5dcd3; }
 .contains-task-list { list-style: none; padding-inline-start: 0; }
+.task-list-item { padding-inline-start: 1.65em; }
+.task-list-item input { height: 1em; margin: 0; margin-inline: -1.65em .4em; vertical-align: -.1em; width: 1em; }
 .footnotes { border-top: 1px solid #d5dcd3; color: #55635c; font-size: .9em; margin-top: 3em; }
 .sr-only { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }

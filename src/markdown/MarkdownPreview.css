@@ -15,7 +15,8 @@
 .markdown-preview li > :is(ul, ol) { margin-bottom: 0; }
 .markdown-preview li + li { margin-top: .25em; }
 .markdown-preview .contains-task-list { list-style: none; padding-inline-start: .2em; }
-.markdown-preview input[type='checkbox'] { accent-color: var(--accent); height: 1em; margin: 0 .5em 0 0; margin-inline: 0 .5em; vertical-align: -.1em; width: 1em; }
+.markdown-preview .task-list-item { padding-inline-start: 1.65em; }
+.markdown-preview input[type='checkbox'] { accent-color: var(--accent); height: 1em; margin: 0; margin-inline: -1.65em .4em; vertical-align: -.1em; width: 1em; }
 .markdown-preview a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .markdown-preview a:hover { text-decoration-thickness: 2px; }
 .markdown-preview blockquote { border-inline-start: 3px solid var(--accent); color: var(--muted); margin: 1.4rem 0; padding: .1rem 0; padding-inline-start: 1.1rem; }
@@ -28,6 +29,7 @@
 .markdown-preview :is(th, td)[align='right'] { text-align: right; }
 .markdown-preview th { background: var(--surface-soft); font-weight: 650; }
 .markdown-preview code { background: var(--surface-soft); border-radius: 4px; font-family: var(--font-mono); font-size: .88em; padding: .13em .35em; }
+.markdown-preview :is(h1, h2, h3, h4, h5, h6) code { font-size: .82em; font-weight: 500; }
 .markdown-preview .katex { direction: ltr; }
 .markdown-preview .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .25rem; }
 .markdown-preview .katex-error { color: var(--danger) !important; }
@@ -87,7 +89,7 @@
 /* Where space is short, tables keep readable columns and scroll sideways instead of squeezing the text. */
 @media screen and (max-width: 1080px) {
   .markdown-preview table { width: max-content; }
-  .markdown-preview :is(th, td) { max-width: 16rem; }
+  .markdown-preview :is(th, td) { max-width: 19rem; }
 }
 @media (max-width: 360px) {
   .markdown-preview__block-toolbar { padding-inline: .6rem .15rem; }
