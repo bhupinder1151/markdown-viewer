@@ -51,8 +51,13 @@
 .markdown-preview__code-block pre { margin: 0; overflow: auto; overscroll-behavior-inline: contain; padding: 1rem; }
 .markdown-preview__code-block pre:focus-visible, .markdown-preview__table:focus-visible { outline-offset: -3px; }
 .markdown-preview__code-block pre code { background: transparent; color: inherit; display: block; font-size: calc(.875rem * var(--code-zoom, 1)); line-height: 1.65; padding: 0; white-space: pre; }
+/* Wide diagrams scroll sideways rather than shrinking until their text cannot be read. */
 .markdown-preview__diagram-svg { overflow: auto; overscroll-behavior-inline: contain; padding: 1rem; text-align: center; }
-.markdown-preview__diagram-svg svg { height: auto; max-width: none !important; width: calc(min(100%, var(--media-width, 100%)) * var(--media-zoom, 1)); }
+.markdown-preview__diagram-svg svg { height: auto; max-width: none !important; width: calc(max(min(100%, var(--media-width, 100%)), var(--media-width, 100%) * .6) * var(--media-zoom, 1)); }
+/* Everything that affects the size of diagram text, shared with the area where it is measured. */
+.markdown-preview__diagram-text { font: 400 16px/1.5 var(--font-body); letter-spacing: normal; overflow-wrap: anywhere; text-transform: none; word-spacing: normal; }
+.markdown-preview__diagram-text foreignObject { overflow: visible; }
+.markdown-preview__diagram-measure { height: 0; inset: 0 0 auto; overflow: hidden; position: absolute; visibility: hidden; }
 .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: min(65vh, 560px); }
 .markdown-preview__diagram-error { color: var(--danger); padding: 1rem; }
 .markdown-preview__diagram-error p { margin: 0; }
@@ -71,7 +76,7 @@
 :is(.markdown-preview__code-block, .markdown-preview__diagram):fullscreen, .markdown-preview__code-block--expanded, .markdown-preview__diagram--expanded { border: 0; border-radius: 0; display: flex; flex-direction: column; height: 100%; inset: 0; margin: 0; max-height: none; max-width: none; overflow: auto; position: fixed; width: 100%; z-index: 1000; }
 :is(.markdown-preview__code-block:fullscreen, .markdown-preview__code-block--expanded) pre { flex: 1; min-height: 0; }
 :is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg { display: flex; flex: 1; max-height: none; min-height: 0; overflow: auto; }
-:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg svg { flex: none; margin: auto; max-height: none; width: calc(100% * var(--media-zoom, 1)); }
+:is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg svg { flex: none; margin: auto; max-height: none; width: calc(max(100%, var(--media-width, 100%) * .6) * var(--media-zoom, 1)); }
 :is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: none; }
 .markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded { background: var(--surface); display: flex; flex-direction: column; height: 100%; inset: 0; margin: 0; overflow: hidden; padding: 0 1rem 1rem; position: fixed; width: 100%; z-index: 1000; }
 :is(.markdown-preview__image-viewer:fullscreen, .markdown-preview__image-viewer--expanded) .markdown-preview__image-toolbar { flex: none; padding-block: .5rem; }
@@ -83,9 +88,6 @@
 @media screen and (max-width: 1080px) {
   .markdown-preview table { width: max-content; }
   .markdown-preview :is(th, td) { max-width: 16rem; }
-  /* Wide diagrams scroll too, rather than shrinking until their labels cannot be read. */
-  .markdown-preview .markdown-preview__diagram-svg svg { width: calc(max(min(100%, var(--media-width, 100%)), var(--media-width, 100%) * .6) * var(--media-zoom, 1)); }
-  :is(.markdown-preview__diagram:fullscreen, .markdown-preview__diagram--expanded) .markdown-preview__diagram-svg svg { width: calc(max(100%, var(--media-width, 100%) * .6) * var(--media-zoom, 1)); }
 }
 @media (max-width: 360px) {
   .markdown-preview__block-toolbar { padding-inline: .6rem .15rem; }

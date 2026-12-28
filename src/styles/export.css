@@ -6,6 +6,7 @@ a { color: #176b58; }
 pre { background: #1f2622; border-radius: 9px; color: #edf2ec; font-size: 14px; overflow: auto; padding: 16px; }
 code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
 :not(pre) > code { background: #f0f3ed; border-radius: 4px; padding: .1em .35em; }
+foreignObject { overflow: visible; }
 img, svg { height: auto; max-width: 100%; }
 table { border-collapse: collapse; margin: 1.3em 0; }
 .markdown-preview__table { overflow: auto; }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { t } from '../i18n'
 import { downloadFile } from '../utils/download'
-import { standaloneHtml } from '../utils/exportHtml'
+import { diagramFontStyles, standaloneHtml } from '../utils/exportHtml'
 
 /** Resolves once the preview shows the latest text and diagrams, or after a few seconds if it never does. */
 async function waitForPreview(root: HTMLElement) {
@@ -26,7 +26,9 @@ export function usePreviewExport(previewRef: RefObject<HTMLElement | null>, titl
       if (preview) await waitForPreview(preview)
       if (cancelled || !preview) return
       if (job === 'html') {
-        downloadFile(`${title}.html`, standaloneHtml(preview, title), 'text/html')
+        const fontStyles = await diagramFontStyles(preview)
+        if (cancelled) return
+        downloadFile(`${title}.html`, standaloneHtml(preview, title, fontStyles), 'text/html')
         finish()
         return
       }

@@ -2,7 +2,16 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MarkdownPreview, { type MarkdownPreviewProps } from './MarkdownPreview';
 
-vi.mock('mermaid', () => ({ default: { initialize: () => undefined, render: async () => ({ svg: '<svg style="max-width: 300px"></svg>' }) } }));
+const measuredIn = vi.hoisted(() => [] as { classes: string; attached: boolean }[]);
+vi.mock('mermaid', () => ({
+  default: {
+    initialize: () => undefined,
+    render: async (_id: string, _source: string, area?: HTMLElement) => {
+      measuredIn.push({ classes: area?.className ?? '', attached: area?.parentElement === document.body });
+      return { svg: '<svg style="max-width: 300px"></svg>' };
+    },
+  },
+}));
 
 /** Renders the preview and waits until it shows the document. */
 async function show(props: MarkdownPreviewProps) {
@@ -169,6 +178,17 @@ describe('preview media zoom', () => {
     fireEvent.click(zoomIn);
 
     expect(screen.getByLabelText('Diagram zoom level')).toHaveTextContent('125%');
+  });
+
+  it('measures diagram text with the styles it is shown in, so steps grow to fit their text', async () => {
+    measuredIn.length = 0;
+    await show({ markdown: '```mermaid\nflowchart LR\n A[handlePaymentConfirmation] --> B\n```', theme: 'light' });
+    await waitFor(() => expect(document.querySelector('.markdown-preview__diagram-svg svg')).toBeInTheDocument());
+
+    expect(measuredIn[0].attached).toBe(true);
+    expect(measuredIn[0].classes).toContain('markdown-preview__diagram-text');
+    expect(document.querySelector('.markdown-preview__diagram-svg')).toHaveClass('markdown-preview__diagram-text');
+    await waitFor(() => expect(document.querySelector('.markdown-preview__diagram-measure')).toBeNull());
   });
 
   it('removes Mermaid’s initial width cap so zoom can enlarge the diagram', async () => {
