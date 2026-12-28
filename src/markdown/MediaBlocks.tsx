@@ -25,6 +25,28 @@ const DIAGRAM_COLOURS = {
   },
 };
 
+/** Text in a step wraps at this width, in pixels. The step grows taller to hold every line. */
+const STEP_TEXT_WIDTH = 200;
+const FONT_WAIT_MS = 3000;
+
+/** Steps are sized to their text, so the font has to be there before the text is measured. */
+async function loadDiagramFont(text: string) {
+  if (!document.fonts?.load) return;
+  const fonts = ['400', '700'].map((weight) => document.fonts.load(`${weight} 16px 'DM Sans Variable'`, text));
+  await Promise.race([Promise.allSettled(fonts), new Promise((resolve) => window.setTimeout(resolve, FONT_WAIT_MS))]);
+}
+
+/**
+ * A place outside the preview, which may be hidden on phones, where Mermaid can measure text.
+ * It shares its text styles with the finished diagram, so the text takes the same space in both.
+ */
+function createMeasuringArea() {
+  const area = document.createElement('div');
+  area.className = 'markdown-preview__diagram-text markdown-preview__diagram-measure';
+  document.body.append(area);
+  return area;
+}
+
 export const PreviewContext = createContext<PreviewSettings>({ theme: 'light' });
 
 function languageFromClassName(className?: string) {
@@ -208,9 +230,11 @@ function MermaidDiagram({ source }: { source: string }) {
 
     const renderDiagram = async () => {
       let isLoaded = false;
+      let measuringArea: HTMLElement | null = null;
       try {
         const { default: mermaid } = await import('mermaid');
         isLoaded = true;
+        await loadDiagramFont(source);
         if (cancelled) return;
         mermaid.initialize({
           startOnLoad: false,
@@ -218,8 +242,11 @@ function MermaidDiagram({ source }: { source: string }) {
           theme: 'base',
           themeVariables: DIAGRAM_COLOURS[theme],
           suppressErrorRendering: true,
+          flowchart: { wrappingWidth: STEP_TEXT_WIDTH },
+          state: { wrappingWidth: STEP_TEXT_WIDTH },
         });
-        const { svg } = await mermaid.render(`markdown-mermaid-${instanceId}`, source);
+        measuringArea = createMeasuringArea();
+        const { svg } = await mermaid.render(`markdown-mermaid-${instanceId}`, source, measuringArea);
         if (!cancelled && svgRef.current) {
           svgRef.current.innerHTML = svg;
           // Mermaid caps the SVG at its initial render width; removing it lets the zoom CSS scale naturally.
@@ -235,6 +262,8 @@ function MermaidDiagram({ source }: { source: string }) {
         const isOffline = !isLoaded || /dynamically imported module|importing a module/i.test(message);
         if (isOffline) recordError('diagram', reason);
         setError({ message, isOffline });
+      } finally {
+        measuringArea?.remove();
       }
       if (!cancelled) rootRef.current?.removeAttribute('data-pending');
     };
@@ -258,7 +287,7 @@ function MermaidDiagram({ source }: { source: string }) {
           {!error.isOffline && <pre dir="ltr">{error.message}</pre>}
         </div>
       )}
-      <div ref={svgRef} {...pan} hidden={error !== null} className={`markdown-preview__diagram-svg ${pan.className}`} />
+      <div ref={svgRef} {...pan} hidden={error !== null} className={`markdown-preview__diagram-svg markdown-preview__diagram-text ${pan.className}`} />
     </section>
   );
 }
