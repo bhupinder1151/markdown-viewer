@@ -59,6 +59,8 @@
 /* Everything that affects the size of diagram text, shared with the area where it is measured. */
 .markdown-preview__diagram-text { font: 400 16px/1.5 var(--font-body); letter-spacing: normal; overflow-wrap: anywhere; text-transform: none; word-spacing: normal; }
 .markdown-preview__diagram-text foreignObject { overflow: visible; }
+/* Mermaid only wraps text that measures exactly its maximum width, which browser zoom and display scaling break. This always wraps. */
+.markdown-preview__diagram-text foreignObject > div[style*='max-width'] { display: block !important; white-space: normal !important; width: max-content !important; }
 .markdown-preview__diagram-measure { height: 0; inset: 0 0 auto; overflow: hidden; position: absolute; visibility: hidden; }
 .markdown-preview__diagram-svg.markdown-preview__pan-enabled { max-height: min(65vh, 560px); }
 .markdown-preview__diagram-error { color: var(--danger); padding: 1rem; }
