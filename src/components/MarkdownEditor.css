@@ -23,5 +23,18 @@
 .markdown-editor .cm-editor .cm-panel.cm-searchMatch { background: var(--search-match); }
 .markdown-editor .cm-editor .cm-panel.cm-searchMatch-selected { background: var(--search-current); outline: 1px solid var(--focus); }
 .markdown-editor .cm-editor .cm-panel.cm-search [name='replace'].cm-textfield { flex-basis: 45%; }
-@media (max-width: 480px) { .markdown-editor .cm-editor .cm-panel.cm-search .cm-textfield { flex-basis: 100% !important; } }
+/* Phones: finding on one row, replacing on the next, options last. */
+@media (max-width: 480px) {
+  .markdown-editor .cm-editor .cm-panel.cm-search { gap: var(--space-1); padding-inline-start: var(--space-2); }
+  .markdown-editor .cm-editor .cm-panel.cm-search .cm-textfield { min-width: 0; }
+  .markdown-editor .cm-editor .cm-panel.cm-search [name='search'] { flex-basis: calc(100% - 8.25rem); }
+  .markdown-editor .cm-editor .cm-panel.cm-search [name='replace'].cm-textfield { flex-basis: 6rem; }
+  .markdown-editor .cm-editor .cm-panel.cm-search .cm-button { padding-inline: var(--space-2); }
+  .markdown-editor .cm-editor .cm-panel.cm-search :is([name='replace'], [name='replaceAll']) { order: 1; }
+  .markdown-editor .cm-editor .cm-panel.cm-search :is([name='select'], label) { order: 2; }
+}
+/* With the keyboard open there is only room for the essentials. The options return when it closes. */
+@media (max-width: 480px) and (max-height: 500px) {
+  .markdown-editor .cm-editor .cm-panel.cm-search :is([name='select'], label) { display: none; }
+}
 @media (pointer: coarse) { .markdown-editor .cm-editor .cm-panel.cm-search .cm-textfield { font-size: 1rem; } }
